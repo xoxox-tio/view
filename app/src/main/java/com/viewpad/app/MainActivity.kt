@@ -6,17 +6,23 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.View
+import android.view.animation.AnimationUtils
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import rikka.shizuku.Shizuku
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.Executors
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var tvStatus: TextView
     private lateinit var tvStatusDetail: TextView
+    private lateinit var tvStatusPill: TextView
     private lateinit var tvLog: TextView
     private lateinit var spinnerPkg: Spinner
     private lateinit var seekDelay: SeekBar
@@ -29,11 +35,11 @@ class MainActivity : AppCompatActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
 
     private val packages = linkedMapOf(
-        "PUBG Global (com.tencent.ig)" to "com.tencent.ig",
-        "PUBG Korea (com.pubg.krmobile)" to "com.pubg.krmobile",
-        "PUBG Vietnam (com.vng.pubgmobile)" to "com.vng.pubgmobile",
-        "PUBG Taiwan (com.rekoo.pubgm)" to "com.rekoo.pubgm",
-        "BGMI (com.pubg.imobile)" to "com.pubg.imobile"
+        "PUBG Global" to "com.tencent.ig",
+        "PUBG Korea" to "com.pubg.krmobile",
+        "PUBG Vietnam" to "com.vng.pubgmobile",
+        "PUBG Taiwan" to "com.rekoo.pubgm",
+        "BGMI" to "com.pubg.imobile"
     )
 
     // ratio -> left,top,right,bottom (16:10 default)
@@ -50,12 +56,12 @@ class MainActivity : AppCompatActivity() {
         mainHandler.post { onShizukuReady() }
     }
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
-        mainHandler.post { updateStatus("Shizuku: binder mati / tidak berjalan.", false) }
+        mainHandler.post { updateStatus("Shizuku belum berjalan.", false) }
     }
     private val permResultListener = Shizuku.OnRequestPermissionResultListener { _, grantResult ->
         mainHandler.post {
             val granted = grantResult == PackageManager.PERMISSION_GRANTED
-            log(if (granted) "[SHIZUKU] Izin diberikan." else "[SHIZUKU] Izin ditolak.")
+            appendLog(if (granted) "Izin Shizuku diberikan." else "Izin Shizuku ditolak.")
             refreshStatus()
         }
     }
@@ -66,6 +72,7 @@ class MainActivity : AppCompatActivity() {
 
         tvStatus = findViewById(R.id.tvStatus)
         tvStatusDetail = findViewById(R.id.tvStatusDetail)
+        tvStatusPill = findViewById(R.id.tvStatusPill)
         tvLog = findViewById(R.id.tvLog)
         spinnerPkg = findViewById(R.id.spinnerPkg)
         seekDelay = findViewById(R.id.seekDelay)
@@ -80,23 +87,24 @@ class MainActivity : AppCompatActivity() {
 
         seekDelay.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                tvDelay.text = "Jeda waktu full size: ${progress + 1} detik"
+                tvDelay.text = "Jeda sebelum fullscreen: ${progress + 1} detik"
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
-        tvDelay.text = "Jeda waktu full size: ${seekDelay.progress + 1} detik"
+        tvDelay.text = "Jeda sebelum fullscreen: ${seekDelay.progress + 1} detik"
 
-        findViewById<Button>(R.id.btnCheck).setOnClickListener { refreshStatus() }
-        findViewById<Button>(R.id.btnRequestPerm).setOnClickListener { requestShizukuPermission() }
-        findViewById<Button>(R.id.btnPairGuide).setOnClickListener { showPairingGuide(force = false) }
-        findViewById<Button>(R.id.btnPreview).setOnClickListener { showPreview() }
-        findViewById<Button>(R.id.btnEnableGms).setOnClickListener { enableGmsOnly() }
-        btnRun.setOnClickListener { onRunClicked() }
+        findViewById<Button>(R.id.btnCheck).setOnClickListener { animateTap(it); refreshStatus() }
+        findViewById<Button>(R.id.btnRequestPerm).setOnClickListener { animateTap(it); requestShizukuPermission() }
+        findViewById<Button>(R.id.btnPairGuide).setOnClickListener { animateTap(it); showPairingGuide(force = false) }
+        findViewById<Button>(R.id.btnEnableGms).setOnClickListener { animateTap(it); enableGmsOnly() }
+        btnRun.setOnClickListener { animateTap(it); onRunClicked() }
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
         Shizuku.addRequestPermissionResultListener(permResultListener)
+
+        playIntroAnimation()
 
         // Wajib: tampilkan panduan pairing/usb debugging sebelum lanjut
         if (!isPairingAcknowledged()) {
@@ -117,16 +125,36 @@ class MainActivity : AppCompatActivity() {
     private fun isPairingAcknowledged() = prefs().getBoolean("pairing_ack", false)
     private fun setPairingAcknowledged() = prefs().edit().putBoolean("pairing_ack", true).apply()
 
+    private fun playIntroAnimation() {
+        val header = findViewById<View>(R.id.headerCard)
+        val c1 = findViewById<View>(R.id.cardConnection)
+        val c2 = findViewById<View>(R.id.cardSettings)
+        val c3 = findViewById<View>(R.id.cardLog)
+        val anim = AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)
+        header.startAnimation(anim)
+        c1.postDelayed({ c1.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 80)
+        c2.postDelayed({ c2.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 160)
+        btnRun.postDelayed({ btnRun.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 240)
+        c3.postDelayed({ c3.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 320)
+    }
+
+    private fun animateTap(v: View) {
+        v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(70).withEndAction {
+            v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+        }.start()
+    }
+
     private fun onShizukuReady() {
-        log("[SHIZUKU] Binder diterima. Shizuku berjalan.")
+        appendLog("Shizuku terhubung.")
         refreshStatus()
     }
 
     private fun refreshStatus() {
         val binderAlive = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
         if (!binderAlive) {
-            updateStatus("Status: Shizuku BELUM berjalan / belum terpasang.", false)
-            tvStatusDetail.text = "Mulai Shizuku via ADB: adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh\nAtau gunakan Wireless debugging (Android 11+). Ketuk 'Panduan Pairing' untuk langkah lengkap."
+            updateStatus("Shizuku belum berjalan.", false)
+            tvStatusDetail.text = "Mulai Shizuku via ADB, lalu kembali ke sini dan tekan Cek Status."
+            tvStatusPill.text = "Belum siap"
             return
         }
         val granted = try {
@@ -134,39 +162,41 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Throwable) { false }
 
         if (granted) {
-            updateStatus("Status: SIAP (Shizuku aktif, izin diberikan)", true)
-            tvStatusDetail.text = "Perintah shell akan dijalankan melalui Shizuku."
+            updateStatus("Siap digunakan.", true)
+            tvStatusDetail.text = "Izin Shizuku aktif. Kamu bisa langsung menjalankan View Pad."
+            tvStatusPill.text = "Siap"
         } else {
-            updateStatus("Status: Shizuku aktif, IZIN BELUM diberikan.", false)
-            tvStatusDetail.text = "Tekan 'Minta Izin Shizuku' lalu izinkan. Pastikan aplikasi ini diberi izin di Shizuku."
+            updateStatus("Izin Shizuku belum diberikan.", false)
+            tvStatusDetail.text = "Tekan Minta Izin, lalu izinkan akses untuk aplikasi ini."
+            tvStatusPill.text = "Butuh izin"
         }
     }
 
     private fun updateStatus(text: String, ok: Boolean) {
-        tvStatus.text = text
-        tvStatus.setTextColor(if (ok) 0xFF7CFC9A.toInt() else 0xFFFFB86B.toInt())
+        tvStatus.text = "Status: $text"
+        tvStatus.setTextColor(if (ok) 0xFF9BE7A8.toInt() else 0xFFFFC48A.toInt())
     }
 
     private fun requestShizukuPermission() {
         val binderAlive = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
         if (!binderAlive) {
-            toast("Shizuku belum berjalan. Lihat panduan pairing.")
-            log("[ERR] Shizuku tidak berjalan.")
+            toast("Shizuku belum berjalan.")
+            appendLog("Shizuku belum berjalan.")
             showPairingGuide(force = false)
             return
         }
         try {
             if (Shizuku.isPreV11() || Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED) {
-                toast("Izin Shizuku sudah diberikan.")
+                toast("Izin sudah diberikan.")
                 refreshStatus()
             } else if (Shizuku.shouldShowRequestPermissionRationale()) {
-                toast("Izin sebelumnya ditolak. Izinkan dari aplikasi Shizuku.")
-                log("[SHIZUKU] Perlu izinkan manual dari app Shizuku.")
+                toast("Izinkan dari aplikasi Shizuku.")
+                appendLog("Izin perlu diberikan dari aplikasi Shizuku.")
             } else {
                 Shizuku.requestPermission(1001)
             }
         } catch (e: Throwable) {
-            log("[ERR] Gagal minta izin: ${e.message}")
+            appendLog("Gagal meminta izin: ${e.message}")
         }
     }
 
@@ -178,49 +208,37 @@ class MainActivity : AppCompatActivity() {
 
     private fun showPairingGuide(force: Boolean) {
         val msg = """
-PANDUAN PAIRING / USB DEBUGGING (WAJIB BACA)
+Sebelum mulai, selesaikan langkah ini dulu:
 
-Aplikasi ini butuh akses shell (am/pm/wm/input/dumpsys) untuk menjalankan View Pad. Cara yang DIREKOMENDASIKAN: pakai Shizuku (gratis, di Play Store) yang dijalankan via ADB.
+1. Aktifkan Developer Options
+- Buka Settings > About phone
+- Ketuk Build number 7x
 
-A. PERSIAPAN DI HP (Developer Options)
-1. Settings > About phone.
-2. Ketuk "Build number" 7x sampai jadi developer.
-3. Buka Settings > System > Developer options.
+2. Aktifkan USB debugging
+- Buka Developer options
+- Nyalakan USB debugging
+- Hubungkan HP ke laptop, lalu izinkan popup di HP
 
-B. MODE USB DEBUGGING (KABEL USB) - DIREKOMENDASIKAN
-1. Aktifkan "USB debugging".
-2. Hubungkan HP ke laptop dengan kabel USB data.
-3. Di HP, izinkan popup "Allow USB debugging?" (centang Always allow) lalu OK.
-4. Di laptop (dengan adb terpasang) jalankan:
-   adb devices   (pastikan status: device)
-5. Install & jalankan Shizuku, lalu start Shizuku via ADB:
-   adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
-   (atau ikuti instruksi "Start via ADB" di aplikasi Shizuku)
-6. Kembali ke aplikasi ini, tekan "Cek Status" lalu "Minta Izin Shizuku".
+3. Jalankan Shizuku (disarankan)
+- Install aplikasi Shizuku
+- Di laptop jalankan:
+  adb devices
+  adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
 
-C. MODE WIRELESS DEBUGGING (PAIRING CODE) - ANDROID 11+
-1. Aktifkan "Wireless debugging" di Developer options.
-2. Ketuk "Wireless debugging" > "Pair device with pairing code".
-3. Di laptop: adb pair IP:PORT  lalu masukkan PAIRING CODE.
-4. Lalu: adb connect IP:PORT  (port koneksi, bukan port pairing).
-5. Cek: adb devices (status device).
-6. Start Shizuku via adb (lihat langkah B5), lalu beri izin di aplikasi ini.
-   (Alternatif: Shizuku juga punya pairing wireless sendiri di Android 11+.)
+4. Kembali ke aplikasi ini
+- Tekan Cek Status
+- Tekan Minta Izin, lalu izinkan
 
-D. CATATAN PENTING
-- Tanpa Shizuku/root, aplikasi Android biasa TIDAK bisa menjalankan perintah shell sistem.
-- Gunakan kabel USB data yang bagus. Jika "unauthorized", cabut-pasang & izinkan ulang.
-- Izin Shizuku hilang setelah reboot; start ulang Shizuku via ADB.
-- Saat menjalankan fitur, GMS akan dinonaktifkan sementara lalu diaktifkan kembali otomatis (sesuai script).
-
-Dengan menekan "Saya Mengerti & Lanjut", Anda menyatakan sudah membaca panduan ini.
+Catatan:
+- Tanpa Shizuku/root, aplikasi tidak bisa menjalankan perintah sistem.
+- Setelah reboot, Shizuku perlu dijalankan ulang.
 """.trimIndent()
 
         val builder = AlertDialog.Builder(this)
-            .setTitle("Wajib: Panduan Pairing / USB Debugging")
+            .setTitle("Panduan Pairing USB Debugging")
             .setMessage(msg)
             .setCancelable(!force)
-            .setPositiveButton("Saya Mengerti & Lanjut") { d, _ ->
+            .setPositiveButton("Saya sudah paham") { d, _ ->
                 setPairingAcknowledged()
                 d.dismiss()
                 refreshStatus()
@@ -249,13 +267,13 @@ Dengan menekan "Saya Mengerti & Lanjut", Anda menyatakan sudah membaca panduan i
         val totalGms = 30
         val disableBlock = if (mode == 1) {
             """
-# 1. Nonaktifkan Layanan Google Play (langsung via pm)
+# Nonaktifkan GMS langsung
 pm disable-user --user 0 ${'$'}GMS >/dev/null 2>&1 || pm disable ${'$'}GMS >/dev/null 2>&1
 sleep 1
 """.trimIndent()
         } else {
             """
-# 1. Nonaktifkan Layanan Google Play lalu kembali ke Home
+# Nonaktifkan GMS lewat layar pengaturan
 am start -a android.settings.APPLICATION_DETAILS_SETTINGS -d package:${'$'}GMS
 sleep 1.2
 input tap ${'$'}X1 ${'$'}Y1
@@ -273,7 +291,7 @@ PKG="$pkg"
 GMS="com.google.android.gms"
 ACT=${'$'}(cmd package resolve-activity --brief ${'$'}PKG | tail -n 1)
 
-# Deteksi resolusi layar otomatis untuk titik tap tombol Nonaktifkan
+# Deteksi ukuran layar untuk posisi tap
 SIZE=${'$'}(wm size | grep -oE "[0-9]+x[0-9]+" | tail -n 1)
 W=${'$'}(echo ${'$'}SIZE | cut -dx -f1)
 H=${'$'}(echo ${'$'}SIZE | cut -dx -f2)
@@ -283,7 +301,7 @@ Y1=${'$'}((H * 95 / 100))
 X2=${'$'}((W * 71 / 100))
 Y2=${'$'}((H * 91 / 100))
 
-# Resolusi View Pad (${ratio.name})
+# Ukuran jendela (${ratio.name})
 LEFT=${ratio.left}
 TOP=${ratio.top}
 RIGHT=${ratio.right}
@@ -291,11 +309,11 @@ BOTTOM=${ratio.bottom}
 
 $disableBlock
 
-# 2. Tutup paksa aplikasi target
+# Tutup paksa aplikasi target
 am force-stop ${'$'}PKG
 sleep 1
 
-# 3. Buka Mode Mengambang & Resize
+# Buka mode mengambang lalu atur ukuran
 am start --windowingMode 5 -n ${'$'}ACT
 sleep 1.5
 
@@ -304,13 +322,13 @@ if [ -n "${'$'}TID" ]; then
     am task resize ${'$'}TID ${'$'}LEFT ${'$'}TOP ${'$'}RIGHT ${'$'}BOTTOM
 fi
 
-# 4. Tahan layar mengambang sesuai jeda
+# Tahan mode mengambang sesuai jeda
 sleep ${'$'}JEDA
 
-# 5. Lepas ke Layar Penuh (Fullscreen)
+# Kembali ke layar penuh
 am start --windowingMode 1 -n ${'$'}ACT
 
-# 6. Tunggu sisa detik hingga total 30 detik lalu aktifkan Google Play
+# Aktifkan kembali GMS setelah total 30 detik
 SISA=${'$'}((TOTAL_GMS - JEDA - 5))
 if [ ${'$'}SISA -gt 0 ]; then
     sleep ${'$'}SISA
@@ -320,24 +338,14 @@ pm enable ${'$'}GMS
 """.trimIndent()
     }
 
-    private fun showPreview() {
-        val pkg = getSelectedPackage()
-        val script = buildScript(pkg, getDelay(), getSelectedRatio(), getMode())
-        AlertDialog.Builder(this)
-            .setTitle("Preview Perintah")
-            .setMessage(script)
-            .setPositiveButton("Tutup", null)
-            .show()
-    }
-
     private fun onRunClicked() {
         if (!isPairingAcknowledged()) {
             showPairingGuide(force = true)
             return
         }
         if (!hasShellAccess()) {
-            log("[ERR] Belum ada akses shell (Shizuku belum siap/izin belum diberikan).")
-            toast("Shizuku belum siap. Baca panduan & beri izin.")
+            appendLog("Akses belum siap. Selesaikan pairing/izin dulu.")
+            toast("Selesaikan pairing dan izin Shizuku dulu.")
             showPairingGuide(force = false)
             refreshStatus()
             return
@@ -347,28 +355,39 @@ pm enable ${'$'}GMS
         val jeda = getDelay()
         val ratio = getSelectedRatio()
         val mode = getMode()
-        val modeName = if (mode == 1) "Langsung disable GMS (pm)" else "Virtual tap konfirmasi"
         val script = buildScript(pkg, jeda, ratio, mode)
+        val pkgName = packages.entries.find { it.value == pkg }?.key ?: pkg
+        val modeName = if (mode == 1) "Langsung" else "Tap konfirmasi"
 
-        log("==================================================")
-        log("[RUN] Paket : $pkg")
-        log("[RUN] Jeda  : $jeda detik | Ratio: ${ratio.name} | Mode: $modeName")
-        log("[RUN] Mengirim perintah via Shizuku...")
+        // Bersihkan log setiap kali run baru dimulai
+        clearLog()
+        appendLog("Mulai menyiapkan View Pad...")
+        appendLog("Aplikasi: $pkgName")
+        appendLog("Jeda: $jeda detik • Ratio: ${ratio.name} • Mode: $modeName")
 
         btnRun.isEnabled = false
-        btnRun.text = "MENJALANKAN..."
+        btnRun.text = "Sedang berjalan..."
+        btnRun.alpha = 0.7f
 
         executor.execute {
             val result = runShell(script)
             mainHandler.post {
                 btnRun.isEnabled = true
-                btnRun.text = "JALANKAN VIEW PAD"
+                btnRun.text = "Mulai View Pad"
+                btnRun.alpha = 1f
                 if (result.ok) {
-                    log("[OK] Script selesai dikirim/dijalankan.")
-                    if (result.output.isNotBlank()) log(result.output.trim())
-                    log("[INFO] Selesai. GMS seharusnya sudah diaktifkan kembali oleh script.")
+                    appendLog("Perintah berhasil dikirim.")
+                    appendLog("Tunggu proses selesai. GMS akan aktif kembali otomatis.")
+                    tvStatusPill.text = "Berjalan"
+                    toast("View Pad dijalankan.")
                 } else {
-                    log("[ERR] ${result.output}")
+                    appendLog("Gagal menjalankan perintah.")
+                    val detail = result.output.trim()
+                    if (detail.isNotBlank() && detail != "(exit=0)") {
+                        appendLog("Detail: ${detail.take(220)}")
+                    }
+                    tvStatusPill.text = "Gagal"
+                    toast("Gagal menjalankan. Cek izin Shizuku.")
                 }
             }
         }
@@ -376,15 +395,23 @@ pm enable ${'$'}GMS
 
     private fun enableGmsOnly() {
         if (!hasShellAccess()) {
-            toast("Shizuku belum siap / izin belum diberikan.")
-            log("[ERR] Tidak ada akses shell.")
+            toast("Izin Shizuku belum siap.")
+            appendLog("Tidak bisa mengaktifkan GMS: izin belum siap.")
             return
         }
-        log("[GMS] Mengaktifkan kembali GMS...")
+        clearLog()
+        appendLog("Mengaktifkan kembali Google Play Services...")
         executor.execute {
             val result = runShell("pm enable com.google.android.gms")
             mainHandler.post {
-                if (result.ok) log("[GMS] OK: ${result.output.trim()}") else log("[GMS] ERR: ${result.output}")
+                if (result.ok) {
+                    appendLog("Google Play Services sudah diaktifkan.")
+                    toast("GMS aktif kembali.")
+                } else {
+                    appendLog("Gagal mengaktifkan GMS.")
+                    val detail = result.output.trim()
+                    if (detail.isNotBlank()) appendLog("Detail: ${detail.take(220)}")
+                }
             }
         }
     }
@@ -400,13 +427,12 @@ pm enable ${'$'}GMS
             val out = (stdout + if (stderr.isNotBlank()) "\n$stderr" else "").trim()
             ShellResult(code == 0, if (out.isBlank()) "(exit=$code)" else out, code)
         } catch (e: Throwable) {
-            ShellResult(false, "Gagal menjalankan shell: ${e.message}", -1)
+            ShellResult(false, "Gagal menjalankan perintah: ${e.message}", -1)
         }
     }
 
     @Suppress("PrivateApi")
     private fun newShizukuProcess(cmd: Array<String>): Process {
-        // Shizuku.newProcess is the supported API (reflect to be resilient across minor versions)
         return try {
             val method = Shizuku::class.java.getDeclaredMethod(
                 "newProcess",
@@ -417,7 +443,6 @@ pm enable ${'$'}GMS
             method.isAccessible = true
             method.invoke(null, cmd, null, null) as Process
         } catch (_: Throwable) {
-            // Fallback for API signature variants
             val method = Shizuku::class.java.getDeclaredMethod(
                 "newProcess",
                 Array<String>::class.java,
@@ -428,12 +453,15 @@ pm enable ${'$'}GMS
         }
     }
 
-    private fun log(msg: String) {
-        val current = tvLog.text.toString()
-        val next = if (current.isBlank()) msg else current + "\n" + msg
-        // keep log bounded
-        val trimmed = if (next.length > 12000) next.takeLast(10000) else next
-        tvLog.text = trimmed
+    private fun clearLog() {
+        tvLog.text = ""
+    }
+
+    private fun appendLog(msg: String) {
+        val time = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date())
+        val line = "[$time] $msg"
+        val current = tvLog.text.toString().trim()
+        tvLog.text = if (current.isBlank() || current == "Belum ada aktivitas.") line else "$current\n$line"
     }
 
     private fun toast(msg: String) {
