@@ -39,7 +39,8 @@ class MainActivity : AppCompatActivity() {
         "PUBG Korea" to "com.pubg.krmobile",
         "PUBG Vietnam" to "com.vng.pubgmobile",
         "PUBG Taiwan" to "com.rekoo.pubgm",
-        "BGMI" to "com.pubg.imobile"
+        "BGMI" to "com.pubg.imobile",
+        "PUBG FLASH" to "com.pubg.igfit"
     )
 
     // ratio -> left,top,right,bottom (16:10 default)
@@ -216,14 +217,12 @@ Sebelum mulai, selesaikan langkah ini dulu:
 
 2. Aktifkan USB debugging
 - Buka Developer options
-- Nyalakan USB debugging
-- Hubungkan HP ke laptop, lalu izinkan popup di HP
+- Nyalakan USB debugging wireless
+- Sambungkan pairing code shizuku
 
 3. Jalankan Shizuku (disarankan)
 - Install aplikasi Shizuku
-- Di laptop jalankan:
-  adb devices
-  adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
+- run shizuku
 
 4. Kembali ke aplikasi ini
 - Tekan Cek Status
