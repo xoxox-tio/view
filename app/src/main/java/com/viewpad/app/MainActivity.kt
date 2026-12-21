@@ -40,7 +40,7 @@ class MainActivity : AppCompatActivity() {
         "PUBG Vietnam" to "com.vng.pubgmobile",
         "PUBG Taiwan" to "com.rekoo.pubgm",
         "BGMI" to "com.pubg.imobile",
-        "PUBG FLASH" to "com.pubg.igfit"
+        "PUBG FLASH" to "com.tencent.igfit"
     )
 
     // ratio -> left,top,right,bottom (16:10 default)
