@@ -1,4 +1,5 @@
 ﻿<resources>
     <string name="app_name">View Pad</string>
-    <color name="ic_launcher_background">#0F1726</color>
+    <string name="ic_launcher_background">#0F1726</string>
+    <string name="tiktok_url">https://www.tiktok.com/@tiooxy</string>
 </resources>

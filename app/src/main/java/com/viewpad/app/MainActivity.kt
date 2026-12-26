@@ -1,13 +1,21 @@
 ﻿package com.viewpad.app
 
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.view.animation.AnimationUtils
+import android.view.animation.DecelerateInterpolator
+import android.animation.ValueAnimator
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import rikka.shizuku.Shizuku
@@ -23,24 +31,32 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatus: TextView
     private lateinit var tvStatusDetail: TextView
     private lateinit var tvStatusPill: TextView
+    private lateinit var tvDeviceInfo: TextView
+    private lateinit var tvFreeform: TextView
+    private lateinit var tvPreviewLabel: TextView
+    private lateinit var tvPreviewRect: TextView
+    private lateinit var tvCustomHint: TextView
     private lateinit var tvLog: TextView
     private lateinit var spinnerPkg: Spinner
     private lateinit var seekDelay: SeekBar
     private lateinit var tvDelay: TextView
     private lateinit var rgRatio: RadioGroup
+    private lateinit var rowCustom: View
+    private lateinit var etCustomW: EditText
+    private lateinit var etCustomH: EditText
     private lateinit var rgMode: RadioGroup
     private lateinit var btnRun: Button
 
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
+    private var cachedScreen: Pair<Int, Int>? = null
 
     private val packages = linkedMapOf(
         "PUBG Global" to "com.tencent.ig",
         "PUBG Korea" to "com.pubg.krmobile",
         "PUBG Vietnam" to "com.vng.pubgmobile",
         "PUBG Taiwan" to "com.rekoo.pubgm",
-        "BGMI" to "com.pubg.imobile",
-        "PUBG FLASH" to "com.tencent.igfit"
+        "BGMI" to "com.pubg.imobile"
     )
 
     // ratio -> left,top,right,bottom (16:10 default)
@@ -51,10 +67,31 @@ class MainActivity : AppCompatActivity() {
         R.id.rb43 to Ratio("4:3", 50, 50, 1074, 818)
     )
 
-    data class Ratio(val name: String, val left: Int, val top: Int, val right: Int, val bottom: Int)
+    data class Ratio(
+        val name: String,
+        val left: Int,
+        val top: Int,
+        val right: Int,
+        val bottom: Int
+    ) {
+        val width: Int get() = right - left
+        val height: Int get() = bottom - top
+    }
+
+    companion object {
+        const val MIN_W = 320
+        const val MIN_H = 240
+        const val MARGIN = 24
+        const val MAX_W_CAP = 2560
+        const val MAX_H_CAP = 1600
+    }
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
-        mainHandler.post { onShizukuReady() }
+        mainHandler.post {
+            appendLog("Shizuku terhubung.")
+            refreshStatus()
+            refreshDeviceInfo()
+        }
     }
     private val binderDeadListener = Shizuku.OnBinderDeadListener {
         mainHandler.post { updateStatus("Shizuku belum berjalan.", false) }
@@ -64,6 +101,7 @@ class MainActivity : AppCompatActivity() {
             val granted = grantResult == PackageManager.PERMISSION_GRANTED
             appendLog(if (granted) "Izin Shizuku diberikan." else "Izin Shizuku ditolak.")
             refreshStatus()
+            refreshDeviceInfo()
         }
     }
 
@@ -74,13 +112,23 @@ class MainActivity : AppCompatActivity() {
         tvStatus = findViewById(R.id.tvStatus)
         tvStatusDetail = findViewById(R.id.tvStatusDetail)
         tvStatusPill = findViewById(R.id.tvStatusPill)
+        tvDeviceInfo = findViewById(R.id.tvDeviceInfo)
+        tvFreeform = findViewById(R.id.tvFreeform)
+        tvPreviewLabel = findViewById(R.id.tvPreviewLabel)
+        tvPreviewRect = findViewById(R.id.tvPreviewRect)
+        tvCustomHint = findViewById(R.id.tvCustomHint)
         tvLog = findViewById(R.id.tvLog)
         spinnerPkg = findViewById(R.id.spinnerPkg)
         seekDelay = findViewById(R.id.seekDelay)
         tvDelay = findViewById(R.id.tvDelay)
         rgRatio = findViewById(R.id.rgRatio)
+        rowCustom = findViewById(R.id.rowCustom)
+        etCustomW = findViewById(R.id.etCustomW)
+        etCustomH = findViewById(R.id.etCustomH)
         rgMode = findViewById(R.id.rgMode)
         btnRun = findViewById(R.id.btnRun)
+
+        findViewById<TextView>(R.id.tvVersion).text = "v${BuildConfig.VERSION_NAME}"
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, packages.keys.toList())
         spinnerPkg.adapter = adapter
@@ -95,17 +143,43 @@ class MainActivity : AppCompatActivity() {
         })
         tvDelay.text = "Jeda sebelum fullscreen: ${seekDelay.progress + 1} detik"
 
-        findViewById<Button>(R.id.btnCheck).setOnClickListener { animateTap(it); refreshStatus() }
+        rgRatio.setOnCheckedChangeListener { _, _ ->
+            updateCustomUi()
+            updatePreview()
+        }
+        val customWatcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) { updatePreview() }
+        }
+        etCustomW.addTextChangedListener(customWatcher)
+        etCustomH.addTextChangedListener(customWatcher)
+
+        findViewById<Button>(R.id.btnCheck).setOnClickListener { animateTap(it); refreshStatus(); refreshDeviceInfo() }
         findViewById<Button>(R.id.btnRequestPerm).setOnClickListener { animateTap(it); requestShizukuPermission() }
         findViewById<Button>(R.id.btnPairGuide).setOnClickListener { animateTap(it); showPairingGuide(force = false) }
+        findViewById<Button>(R.id.btnEnableFreeform).setOnClickListener { animateTap(it); enableFreeform() }
+        findViewById<Button>(R.id.btnRefreshDevice).setOnClickListener { animateTap(it); refreshDeviceInfo() }
         findViewById<Button>(R.id.btnEnableGms).setOnClickListener { animateTap(it); enableGmsOnly() }
         btnRun.setOnClickListener { animateTap(it); onRunClicked() }
+
+        findViewById<View>(R.id.tvWatermark).setOnClickListener { v ->
+            animateTap(v)
+            try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.tiktok_url))))
+            } catch (_: ActivityNotFoundException) {
+                toast("Tidak ada aplikasi untuk membuka tautan.")
+            }
+        }
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
         Shizuku.addRequestPermissionResultListener(permResultListener)
 
         playIntroAnimation()
+        updateCustomUi()
+        findViewById<View>(R.id.previewStage).post { updatePreview(animate = false) }
+        refreshDeviceInfo()
 
         // Wajib: tampilkan panduan pairing/usb debugging sebelum lanjut
         if (!isPairingAcknowledged()) {
@@ -127,34 +201,195 @@ class MainActivity : AppCompatActivity() {
     private fun setPairingAcknowledged() = prefs().edit().putBoolean("pairing_ack", true).apply()
 
     private fun playIntroAnimation() {
-        val header = findViewById<View>(R.id.headerCard)
-        val c1 = findViewById<View>(R.id.cardConnection)
-        val c2 = findViewById<View>(R.id.cardSettings)
-        val c3 = findViewById<View>(R.id.cardLog)
-        val anim = AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)
-        header.startAnimation(anim)
-        c1.postDelayed({ c1.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 80)
-        c2.postDelayed({ c2.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 160)
-        btnRun.postDelayed({ btnRun.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 240)
-        c3.postDelayed({ c3.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up)) }, 320)
+        val views = listOf(
+            findViewById<View>(R.id.headerCard),
+            findViewById<View>(R.id.cardDevice),
+            findViewById<View>(R.id.cardPreview),
+            findViewById<View>(R.id.cardConnection),
+            findViewById<View>(R.id.cardSettings),
+            btnRun,
+            findViewById<View>(R.id.cardLog)
+        )
+        views.forEachIndexed { index, v ->
+            v.postDelayed({
+                v.startAnimation(AnimationUtils.loadAnimation(this, R.anim.fade_slide_up))
+            }, index * 65L)
+        }
     }
 
     private fun animateTap(v: View) {
         v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(70).withEndAction {
-            v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+            v.animate().scaleX(1f).scaleY(1f).setDuration(130).start()
         }.start()
     }
 
-    private fun onShizukuReady() {
-        appendLog("Shizuku terhubung.")
-        refreshStatus()
+    // ---------- Perangkat & resolusi ----------
+
+    private fun screenSize(): Pair<Int, Int> {
+        cachedScreen?.let { return it }
+        val dm = resources.displayMetrics
+        return dm.widthPixels to dm.heightPixels
     }
+
+    private fun readScreenSize(): Pair<Int, Int> {
+        if (hasShellAccess()) {
+            val res = runShell("wm size")
+            Regex("(\\d+)x(\\d+)").find(res.output)?.let {
+                val w = it.groupValues[1].toIntOrNull() ?: 0
+                val h = it.groupValues[2].toIntOrNull() ?: 0
+                if (w >= MIN_W && h >= MIN_H) {
+                    cachedScreen = w to h
+                    return w to h
+                }
+            }
+        }
+        val dm = resources.displayMetrics
+        val fallback = dm.widthPixels to dm.heightPixels
+        cachedScreen = fallback
+        return fallback
+    }
+
+    private fun customBounds(): Pair<Int, Int> {
+        val (sw, sh) = screenSize()
+        val maxW = maxOf(MIN_W, minOf(sw - MARGIN * 2, MAX_W_CAP))
+        val maxH = maxOf(MIN_H, minOf(sh - MARGIN * 2, MAX_H_CAP))
+        return maxW to maxH
+    }
+
+    private fun refreshDeviceInfo() {
+        executor.execute {
+            val shellReady = hasShellAccess()
+            val (sw, sh) = readScreenSize()
+            val (maxW, maxH) = customBounds()
+            val info = buildString {
+                append("${Build.BRAND.replaceFirstChar { it.uppercase() }} ${Build.MODEL}\n")
+                append("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n")
+                append("Layar: ${sw} × ${sh} px")
+                if (shellReady) append(" • via ADB shell") else append(" • estimasi")
+            }
+            val freeform = checkFreeformState()
+            mainHandler.post {
+                tvDeviceInfo.text = info
+                tvCustomHint.text = "Batas: min ${MIN_W}×${MIN_H} • maks ${maxW}×${maxH}"
+                tvFreeform.text = freeform
+                updatePreview()
+            }
+        }
+    }
+
+    private fun checkFreeformState(): String {
+        if (!hasShellAccess()) {
+            return "Jendela mengambang: belum dicek (Shizuku belum aktif)"
+        }
+        val res = runShell(
+            "echo A=${'$'}(settings get global enable_freeform_support); " +
+                "echo B=${'$'}(settings get global force_resizable_activities); " +
+                "echo C=${'$'}(pm list features | grep -ci freeform_window)"
+        )
+        val a = Regex("A=(\\S+)").find(res.output)?.groupValues?.get(1) == "1"
+        val b = Regex("B=(\\S+)").find(res.output)?.groupValues?.get(1) == "1"
+        val feat = Regex("C=(\\d+)").find(res.output)?.groupValues?.get(1)?.toIntOrNull() ?: 0
+        return when {
+            a && b -> "Jendela mengambang: AKTIF (format bebas siap)"
+            a || b || feat > 0 -> "Jendela mengambang: didukung, belum aktif penuh"
+            else -> "Jendela mengambang: tidak terdeteksi di ROM ini"
+        }
+    }
+
+    private fun enableFreeform() {
+        if (!hasShellAccess()) {
+            appendLog("Buka Shizuku dulu untuk mengaktifkan jendela bebas.")
+            openShizukuApp()
+            return
+        }
+        executor.execute {
+            val res = runShell(
+                "settings put global enable_freeform_support 1; " +
+                    "settings put global force_resizable_activities 1; echo OK"
+            )
+            mainHandler.post {
+                if (res.ok) {
+                    appendLog("Format jendela bebas diaktifkan.")
+                    toast("Jendela bebas diaktifkan.")
+                } else {
+                    appendLog("Gagal mengaktifkan jendela bebas.")
+                }
+                refreshDeviceInfo()
+            }
+        }
+    }
+
+    // ---------- Preview & pilihan rasio ----------
+
+    private fun updateCustomUi() {
+        rowCustom.visibility = if (rgRatio.checkedRadioButtonId == R.id.rbCustom) View.VISIBLE else View.GONE
+    }
+
+    private fun getSelectedRatio(): Ratio {
+        if (rgRatio.checkedRadioButtonId == R.id.rbCustom) {
+            val (sw, sh) = screenSize()
+            val (maxW, maxH) = customBounds()
+            var cw = etCustomW.text.toString().trim().toIntOrNull() ?: 1000
+            var ch = etCustomH.text.toString().trim().toIntOrNull() ?: 625
+
+            // Batasi agar task resize tidak error
+            cw = cw.coerceIn(MIN_W, maxW)
+            ch = ch.coerceIn(MIN_H, maxH)
+            if (cw > ch * 3) cw = (ch * 3).coerceIn(MIN_W, maxW)
+            if (ch > cw * 3) ch = (cw * 3).coerceIn(MIN_H, maxH)
+
+            val left = maxOf(MARGIN, (sw - cw) / 2)
+            val top = minOf(50, maxOf(MARGIN, (sh - ch) / 2))
+            val right = minOf(sw - MARGIN, left + cw)
+            val bottom = minOf(sh - MARGIN, top + ch)
+            return Ratio("Custom", left, top, right, bottom)
+        }
+        return ratios[rgRatio.checkedRadioButtonId] ?: ratios[R.id.rb1610]!!
+    }
+
+    private fun updatePreview(animate: Boolean = true) {
+        val r = getSelectedRatio()
+        tvPreviewLabel.text = "${r.name}  •  ${r.width} × ${r.height}"
+        tvPreviewRect.text = "Posisi: ${r.left}, ${r.top} → ${r.right}, ${r.bottom}"
+
+        val stage = findViewById<View>(R.id.previewStage)
+        val box = findViewById<View>(R.id.previewBox)
+        val maxPw = (stage.width - 28).coerceAtLeast(120)
+        val maxPh = (stage.height - 20).coerceAtLeast(100)
+        val scale = minOf(maxPw.toFloat() / r.width, maxPh.toFloat() / r.height, 1f)
+        val tw = maxOf(40, (r.width * scale).toInt())
+        val th = maxOf(30, (r.height * scale).toInt())
+
+        val lp = box.layoutParams
+        if (!animate || lp.width <= 0) {
+            lp.width = tw
+            lp.height = th
+            box.layoutParams = lp
+            return
+        }
+        val startW = lp.width
+        val startH = lp.height
+        ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 280
+            interpolator = DecelerateInterpolator()
+            addUpdateListener { anim ->
+                val f = anim.animatedValue as Float
+                val p = box.layoutParams
+                p.width = (startW + (tw - startW) * f).toInt()
+                p.height = (startH + (th - startH) * f).toInt()
+                box.layoutParams = p
+            }
+            start()
+        }
+    }
+
+    // ---------- Status & izin Shizuku ----------
 
     private fun refreshStatus() {
         val binderAlive = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
         if (!binderAlive) {
             updateStatus("Shizuku belum berjalan.", false)
-            tvStatusDetail.text = "Mulai Shizuku via ADB, lalu kembali ke sini dan tekan Cek Status."
+            tvStatusDetail.text = "Tekan Minta Izin Shizuku untuk membuka aplikasi Shizuku otomatis, lalu jalankan via ADB."
             tvStatusPill.text = "Belum siap"
             return
         }
@@ -168,7 +403,7 @@ class MainActivity : AppCompatActivity() {
             tvStatusPill.text = "Siap"
         } else {
             updateStatus("Izin Shizuku belum diberikan.", false)
-            tvStatusDetail.text = "Tekan Minta Izin, lalu izinkan akses untuk aplikasi ini."
+            tvStatusDetail.text = "Tekan Minta Izin Shizuku, lalu izinkan akses untuk aplikasi ini."
             tvStatusPill.text = "Butuh izin"
         }
     }
@@ -178,12 +413,29 @@ class MainActivity : AppCompatActivity() {
         tvStatus.setTextColor(if (ok) 0xFF9BE7A8.toInt() else 0xFFFFC48A.toInt())
     }
 
+    private fun openShizukuApp(): Boolean {
+        for (pkg in listOf("moe.shizuku.privileged.api", "moe.shizuku.manager")) {
+            try {
+                val intent = packageManager.getLaunchIntentForPackage(pkg) ?: continue
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                startActivity(intent)
+                toast("Membuka Shizuku...")
+                appendLog("Membuka aplikasi Shizuku...")
+                return true
+            } catch (_: Throwable) {
+                continue
+            }
+        }
+        toast("Shizuku belum terpasang. Lihat tutorial.")
+        return false
+    }
+
     private fun requestShizukuPermission() {
         val binderAlive = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
         if (!binderAlive) {
-            toast("Shizuku belum berjalan.")
-            appendLog("Shizuku belum berjalan.")
-            showPairingGuide(force = false)
+            updateStatus("Shizuku belum berjalan.", false)
+            if (!openShizukuApp()) showPairingGuide(force = false)
+            refreshStatus()
             return
         }
         try {
@@ -193,11 +445,13 @@ class MainActivity : AppCompatActivity() {
             } else if (Shizuku.shouldShowRequestPermissionRationale()) {
                 toast("Izinkan dari aplikasi Shizuku.")
                 appendLog("Izin perlu diberikan dari aplikasi Shizuku.")
+                openShizukuApp()
             } else {
                 Shizuku.requestPermission(1001)
             }
         } catch (e: Throwable) {
             appendLog("Gagal meminta izin: ${e.message}")
+            openShizukuApp()
         }
     }
 
@@ -207,40 +461,54 @@ class MainActivity : AppCompatActivity() {
         return try { Shizuku.isPreV11() || Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED } catch (_: Throwable) { false }
     }
 
+    // ---------- Tutorial wajib ----------
+
     private fun showPairingGuide(force: Boolean) {
         val msg = """
-Sebelum mulai, selesaikan langkah ini dulu:
-
-1. Aktifkan Developer Options
+1. Aktifkan Opsi Pengembang
 - Buka Settings > About phone
-- Ketuk Build number 7x
+- Ketuk "Build number" 7x sampai muncul "You are now a developer"
+- Buka Settings > System > Developer options
 
-2. Aktifkan USB debugging
-- Buka Developer options
-- Nyalakan USB debugging wireless
-- Sambungkan pairing code shizuku
+2. Aktifkan USB Debugging / Pairing Code
+- Nyalakan "USB debugging"
+- Hubungkan HP ke laptop dengan kabel data, lalu izinkan popup "Allow USB debugging?" (centang Always allow)
+- Alternatif Android 11+: nyalakan "Wireless debugging" > "Pair device with pairing code"
+  Di laptop: adb pair IP:PORT lalu masukkan kode, kemudian adb connect IP:PORT
 
-3. Jalankan Shizuku (disarankan)
-- Install aplikasi Shizuku
-- run shizuku
+3. Pasang & jalankan Shizuku
+- Install aplikasi Shizuku (Play Store)
+- Di laptop jalankan:
+  adb devices
+  adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
+- Kembali ke aplikasi ini, tekan "Minta Izin Shizuku"
+  (jika Shizuku belum terkonek, aplikasi akan membuka Shizuku otomatis)
 
-4. Kembali ke aplikasi ini
-- Tekan Cek Status
-- Tekan Minta Izin, lalu izinkan
+4. Aktifkan Format Jendela Bebas (Freeform)
+- Di Developer options, nyalakan "Freeform window" / "Force activities to be resizable"
+- Atau tekan tombol "Aktifkan Jendela Bebas" di dashboard aplikasi ini
+  (menjalankan: settings put global enable_freeform_support 1
+   settings put global force_resizable_activities 1)
+- Status dukungan terlihat di kartu "Perangkat"
+- Catatan: beberapa ROM (MIUI/HyperOS/One UI) membatasi freeform; jika tetap gagal, aktifkan izin "Display pop-up windows" / "Float window" untuk aplikasi ini
 
-Catatan:
-- Tanpa Shizuku/root, aplikasi tidak bisa menjalankan perintah sistem.
-- Setelah reboot, Shizuku perlu dijalankan ulang.
+5. Atur & jalankan
+- Pilih versi PUBG, jeda, rasio (atau Custom dengan batas aman), dan mode GMS
+- Tekan "Mulai View Pad"
+- Google Play Services akan nonaktif sementara lalu aktif kembali otomatis
+
+Catatan: setelah HP restart, Shizuku perlu dijalankan ulang via ADB.
 """.trimIndent()
 
         val builder = AlertDialog.Builder(this)
-            .setTitle("Panduan Pairing USB Debugging")
+            .setTitle("Tutorial Lengkap View Pad")
             .setMessage(msg)
             .setCancelable(!force)
             .setPositiveButton("Saya sudah paham") { d, _ ->
                 setPairingAcknowledged()
                 d.dismiss()
                 refreshStatus()
+                refreshDeviceInfo()
             }
         if (force) {
             builder.setNegativeButton("Keluar") { _, _ -> finish() }
@@ -249,9 +517,8 @@ Catatan:
         }
         builder.show()
     }
-    private fun getSelectedRatio(): Ratio {
-        return ratios[rgRatio.checkedRadioButtonId] ?: ratios[R.id.rb1610]!!
-    }
+
+    // ---------- Skrip utama ----------
 
     private fun getSelectedPackage(): String {
         val key = spinnerPkg.selectedItem?.toString() ?: packages.keys.first()
@@ -343,9 +610,8 @@ pm enable ${'$'}GMS
             return
         }
         if (!hasShellAccess()) {
-            appendLog("Akses belum siap. Selesaikan pairing/izin dulu.")
-            toast("Selesaikan pairing dan izin Shizuku dulu.")
-            showPairingGuide(force = false)
+            appendLog("Akses Shizuku belum siap.")
+            if (!openShizukuApp()) showPairingGuide(force = false)
             refreshStatus()
             return
         }
@@ -358,11 +624,12 @@ pm enable ${'$'}GMS
         val pkgName = packages.entries.find { it.value == pkg }?.key ?: pkg
         val modeName = if (mode == 1) "Langsung" else "Tap konfirmasi"
 
-        // Bersihkan log setiap kali run baru dimulai
+        // Bersihkan log setiap mulai run baru
         clearLog()
         appendLog("Mulai menyiapkan View Pad...")
         appendLog("Aplikasi: $pkgName")
-        appendLog("Jeda: $jeda detik • Ratio: ${ratio.name} • Mode: $modeName")
+        appendLog("Jeda: $jeda detik • Ratio: ${ratio.name} (${ratio.width}×${ratio.height})")
+        appendLog("Mode: $modeName")
 
         btnRun.isEnabled = false
         btnRun.text = "Sedang berjalan..."
@@ -376,7 +643,7 @@ pm enable ${'$'}GMS
                 btnRun.alpha = 1f
                 if (result.ok) {
                     appendLog("Perintah berhasil dikirim.")
-                    appendLog("Tunggu proses selesai. GMS akan aktif kembali otomatis.")
+                    appendLog("GMS akan aktif kembali otomatis.")
                     tvStatusPill.text = "Berjalan"
                     toast("View Pad dijalankan.")
                 } else {
@@ -395,7 +662,7 @@ pm enable ${'$'}GMS
     private fun enableGmsOnly() {
         if (!hasShellAccess()) {
             toast("Izin Shizuku belum siap.")
-            appendLog("Tidak bisa mengaktifkan GMS: izin belum siap.")
+            openShizukuApp()
             return
         }
         clearLog()

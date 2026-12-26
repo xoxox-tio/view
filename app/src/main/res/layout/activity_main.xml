@@ -12,7 +12,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="18dp">
+        android:padding="16dp">
 
         <!-- Header -->
         <LinearLayout
@@ -23,59 +23,214 @@
             android:orientation="horizontal"
             android:padding="14dp"
             android:gravity="center_vertical"
-            android:layout_marginBottom="14dp">
+            android:layout_marginBottom="12dp">
 
             <ImageView
                 android:id="@+id/imgHeader"
-                android:layout_width="72dp"
-                android:layout_height="72dp"
+                android:layout_width="64dp"
+                android:layout_height="64dp"
                 android:src="@drawable/header_thumbnail"
                 android:scaleType="centerCrop"
-                android:contentDescription="Header"
-                android:background="@drawable/bg_glass_inner"
-                android:clipToOutline="true" />
+                android:contentDescription="View Pad"
+                android:background="@drawable/bg_glass_inner" />
 
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="14dp">
+                android:layout_marginStart="12dp">
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="View Pad"
-                    android:textColor="#F2F6FF"
-                    android:textSize="28sp"
+                    android:textColor="#F4F8FF"
+                    android:textSize="26sp"
                     android:textStyle="bold"
                     android:fontFamily="sans-serif-medium" />
 
-                <TextView
-                    android:id="@+id/tvStatusPill"
+                <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Siap diatur"
-                    android:textColor="#D7E6FF"
-                    android:textSize="12sp"
-                    android:layout_marginTop="6dp"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="10dp"
-                    android:paddingTop="4dp"
-                    android:paddingBottom="4dp"
-                    android:background="@drawable/bg_chip" />
+                    android:orientation="horizontal"
+                    android:layout_marginTop="5dp">
+
+                    <TextView
+                        android:id="@+id/tvStatusPill"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Siap diatur"
+                        android:textColor="#DCEBFF"
+                        android:textSize="11sp"
+                        android:paddingStart="9dp"
+                        android:paddingEnd="9dp"
+                        android:paddingTop="3dp"
+                        android:paddingBottom="3dp"
+                        android:background="@drawable/bg_chip" />
+
+                    <TextView
+                        android:id="@+id/tvVersion"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="v1.2"
+                        android:textColor="#9FB8DA"
+                        android:textSize="11sp"
+                        android:layout_marginStart="8dp"
+                        android:layout_gravity="center_vertical" />
+                </LinearLayout>
             </LinearLayout>
         </LinearLayout>
 
-        <!-- Connection card -->
+        <!-- Device & freeform status -->
+        <LinearLayout
+            android:id="@+id/cardDevice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_card"
+            android:padding="14dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Perangkat"
+                android:textColor="#EAF2FF"
+                android:textStyle="bold"
+                android:textSize="15sp" />
+
+            <TextView
+                android:id="@+id/tvDeviceInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Memuat info perangkat..."
+                android:textColor="#C5D5EB"
+                android:textSize="12sp"
+                android:layout_marginTop="8dp"
+                android:lineSpacingExtra="3dp" />
+
+            <TextView
+                android:id="@+id/tvFreeform"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Jendela mengambang: belum dicek"
+                android:textColor="#F0F4FA"
+                android:textSize="13sp"
+                android:layout_marginTop="10dp"
+                android:padding="10dp"
+                android:background="@drawable/bg_glass_inner" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="10dp">
+
+                <Button
+                    android:id="@+id/btnEnableFreeform"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:text="Aktifkan Jendela Bebas"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    android:textColor="#F2F7FF"
+                    android:backgroundTint="@null"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_button_ghost" />
+
+                <Button
+                    android:id="@+id/btnRefreshDevice"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:layout_marginStart="8dp"
+                    android:text="Refresh"
+                    android:textAllCaps="false"
+                    android:textSize="12sp"
+                    android:textColor="#F2F7FF"
+                    android:backgroundTint="@null"
+                    android:stateListAnimator="@null"
+                    android:background="@drawable/bg_button_ghost" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Ratio preview -->
+        <LinearLayout
+            android:id="@+id/cardPreview"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="@drawable/bg_glass_card"
+            android:padding="14dp"
+            android:layout_marginBottom="12dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pratinjau Jendela"
+                android:textColor="#EAF2FF"
+                android:textStyle="bold"
+                android:textSize="15sp" />
+
+            <FrameLayout
+                android:id="@+id/previewStage"
+                android:layout_width="match_parent"
+                android:layout_height="210dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/bg_glass_inner"
+                android:gravity="center">
+
+                <FrameLayout
+                    android:id="@+id/previewBox"
+                    android:layout_width="240dp"
+                    android:layout_height="150dp"
+                    android:layout_gravity="center"
+                    android:background="@drawable/bg_chip">
+
+                    <ImageView
+                        android:id="@+id/imgPreview"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:src="@drawable/header_thumbnail"
+                        android:scaleType="centerCrop"
+                        android:contentDescription="Pratinjau rasio" />
+
+                    <TextView
+                        android:id="@+id/tvPreviewLabel"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="center"
+                        android:text="16:10"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        android:padding="6dp"
+                        android:background="#99091018" />
+                </FrameLayout>
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvPreviewRect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Posisi: 50, 50 → 1330, 850"
+                android:textColor="#AFC2DA"
+                android:textSize="12sp"
+                android:layout_marginTop="8dp"
+                android:gravity="center" />
+        </LinearLayout>
+
+        <!-- Connection -->
         <LinearLayout
             android:id="@+id/cardConnection"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/bg_glass_card"
-            android:padding="16dp"
-            android:layout_marginBottom="14dp">
+            android:padding="14dp"
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -91,7 +246,7 @@
                 android:layout_height="wrap_content"
                 android:text="Status: belum dicek"
                 android:textColor="#F0F4FA"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:layout_marginTop="8dp" />
 
             <TextView
@@ -108,50 +263,59 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="12dp">
+                android:layout_marginTop="10dp">
 
-                <Button android:backgroundTint="@null" android:stateListAnimator="@null"
+                <Button
                     android:id="@+id/btnCheck"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_weight="1"
                     android:text="Cek Status"
                     android:textAllCaps="false"
+                    android:textSize="12sp"
                     android:textColor="#F2F7FF"
+                    android:backgroundTint="@null"
+                    android:stateListAnimator="@null"
                     android:background="@drawable/bg_button_ghost" />
 
-                <Button android:backgroundTint="@null" android:stateListAnimator="@null"
+                <Button
                     android:id="@+id/btnRequestPerm"
                     android:layout_width="0dp"
-                    android:layout_height="44dp"
+                    android:layout_height="42dp"
                     android:layout_weight="1"
-                    android:layout_marginStart="10dp"
-                    android:text="Minta Izin"
+                    android:layout_marginStart="8dp"
+                    android:text="Minta Izin Shizuku"
                     android:textAllCaps="false"
+                    android:textSize="12sp"
                     android:textColor="#F2F7FF"
+                    android:backgroundTint="@null"
+                    android:stateListAnimator="@null"
                     android:background="@drawable/bg_button_ghost" />
             </LinearLayout>
 
-            <Button android:backgroundTint="@null" android:stateListAnimator="@null"
+            <Button
                 android:id="@+id/btnPairGuide"
                 android:layout_width="match_parent"
-                android:layout_height="44dp"
-                android:layout_marginTop="10dp"
-                android:text="Panduan Pairing / USB Debugging"
+                android:layout_height="42dp"
+                android:layout_marginTop="8dp"
+                android:text="Tutorial Lengkap"
                 android:textAllCaps="false"
+                android:textSize="12sp"
                 android:textColor="#DDEBFF"
+                android:backgroundTint="@null"
+                android:stateListAnimator="@null"
                 android:background="@drawable/bg_button_ghost" />
         </LinearLayout>
 
-        <!-- Settings card -->
+        <!-- Settings -->
         <LinearLayout
             android:id="@+id/cardSettings"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/bg_glass_card"
-            android:padding="16dp"
-            android:layout_marginBottom="14dp">
+            android:padding="14dp"
+            android:layout_marginBottom="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -166,17 +330,15 @@
                 android:layout_height="wrap_content"
                 android:text="Versi PUBG"
                 android:textColor="#DCE8F8"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="10dp"
                 android:textSize="13sp" />
 
             <Spinner
                 android:id="@+id/spinnerPkg"
                 android:layout_width="match_parent"
-                android:layout_height="48dp"
-                android:layout_marginTop="6dp"
-                android:background="@drawable/bg_glass_inner"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp" />
+                android:layout_height="46dp"
+                android:layout_marginTop="4dp"
+                android:background="@drawable/bg_glass_inner" />
 
             <TextView
                 android:id="@+id/tvDelay"
@@ -184,7 +346,7 @@
                 android:layout_height="wrap_content"
                 android:text="Jeda sebelum fullscreen: 5 detik"
                 android:textColor="#DCE8F8"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:textSize="13sp" />
 
             <SeekBar
@@ -193,14 +355,14 @@
                 android:layout_height="wrap_content"
                 android:max="24"
                 android:progress="4"
-                android:layout_marginTop="4dp" />
+                android:layout_marginTop="2dp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Ratio jendela"
                 android:textColor="#DCE8F8"
-                android:layout_marginTop="14dp"
+                android:layout_marginTop="12dp"
                 android:textSize="13sp" />
 
             <RadioGroup
@@ -208,33 +370,115 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="4dp">
+
                 <RadioButton
                     android:id="@+id/rb169"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="16:9"
+                    android:textSize="13sp"
                     android:textColor="#E8EFFA" />
+
                 <RadioButton
                     android:id="@+id/rb32"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="3:2"
+                    android:textSize="13sp"
                     android:textColor="#E8EFFA" />
+
                 <RadioButton
                     android:id="@+id/rb1610"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="16:10"
+                    android:textSize="13sp"
                     android:checked="true"
                     android:textColor="#E8EFFA" />
+
                 <RadioButton
                     android:id="@+id/rb43"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="4:3"
+                    android:textSize="13sp"
+                    android:textColor="#E8EFFA" />
+
+                <RadioButton
+                    android:id="@+id/rbCustom"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Custom"
+                    android:textSize="13sp"
                     android:textColor="#E8EFFA" />
             </RadioGroup>
+
+            <LinearLayout
+                android:id="@+id/rowCustom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone"
+                android:layout_marginTop="6dp"
+                android:padding="10dp"
+                android:background="@drawable/bg_glass_inner">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical">
+
+                    <EditText
+                        android:id="@+id/etCustomW"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:hint="Lebar"
+                        android:inputType="number"
+                        android:text="1000"
+                        android:textColor="#F2F7FF"
+                        android:textColorHint="#8CA3C0"
+                        android:textSize="14sp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:background="@drawable/bg_chip" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="×"
+                        android:textColor="#AFC2DA"
+                        android:textSize="18sp"
+                        android:layout_marginStart="8dp"
+                        android:layout_marginEnd="8dp" />
+
+                    <EditText
+                        android:id="@+id/etCustomH"
+                        android:layout_width="0dp"
+                        android:layout_height="44dp"
+                        android:layout_weight="1"
+                        android:hint="Tinggi"
+                        android:inputType="number"
+                        android:text="625"
+                        android:textColor="#F2F7FF"
+                        android:textColorHint="#8CA3C0"
+                        android:textSize="14sp"
+                        android:paddingStart="10dp"
+                        android:paddingEnd="10dp"
+                        android:background="@drawable/bg_chip" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvCustomHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Batas: min 320×240 • maks 1400×860"
+                    android:textColor="#9EC1FF"
+                    android:textSize="11sp"
+                    android:layout_marginTop="8dp" />
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -249,55 +493,63 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:layout_marginTop="6dp">
+                android:layout_marginTop="4dp">
+
                 <RadioButton
                     android:id="@+id/rbModeDirect"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Nonaktifkan GMS langsung"
+                    android:textSize="13sp"
                     android:textColor="#E8EFFA" />
+
                 <RadioButton
                     android:id="@+id/rbModeTap"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Nonaktifkan GMS lewat tap konfirmasi"
+                    android:textSize="13sp"
                     android:checked="true"
                     android:textColor="#E8EFFA" />
             </RadioGroup>
         </LinearLayout>
 
-        <!-- Action -->
-        <Button android:backgroundTint="@null" android:stateListAnimator="@null"
+        <!-- Actions -->
+        <Button
             android:id="@+id/btnRun"
             android:layout_width="match_parent"
-            android:layout_height="52dp"
+            android:layout_height="50dp"
             android:text="Mulai View Pad"
             android:textAllCaps="false"
             android:textStyle="bold"
-            android:textSize="16sp"
+            android:textSize="15sp"
             android:textColor="#F5F9FF"
+            android:backgroundTint="@null"
+            android:stateListAnimator="@null"
             android:background="@drawable/bg_button_primary" />
 
-        <Button android:backgroundTint="@null" android:stateListAnimator="@null"
+        <Button
             android:id="@+id/btnEnableGms"
             android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginTop="10dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="8dp"
             android:text="Aktifkan GMS Lagi"
             android:textAllCaps="false"
+            android:textSize="13sp"
             android:textColor="#DDEBFF"
+            android:backgroundTint="@null"
+            android:stateListAnimator="@null"
             android:background="@drawable/bg_button_ghost" />
 
-        <!-- Log / Activity -->
+        <!-- Activity -->
         <LinearLayout
             android:id="@+id/cardLog"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:background="@drawable/bg_glass_card"
-            android:padding="16dp"
-            android:layout_marginTop="14dp"
-            android:layout_marginBottom="8dp">
+            android:padding="14dp"
+            android:layout_marginTop="12dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -311,18 +563,40 @@
                 android:id="@+id/tvLog"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:minHeight="120dp"
+                android:minHeight="110dp"
                 android:background="@drawable/bg_glass_inner"
                 android:textColor="#DCE8F7"
                 android:textSize="12sp"
-                android:padding="12dp"
-                android:layout_marginTop="10dp"
+                android:padding="10dp"
+                android:layout_marginTop="8dp"
                 android:textIsSelectable="true"
                 android:fontFamily="monospace"
                 android:lineSpacingExtra="2dp"
                 android:text="Belum ada aktivitas." />
         </LinearLayout>
 
+        <!-- Footer watermark -->
+        <LinearLayout
+            android:id="@+id/footerBar"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:layout_marginTop="14dp"
+            android:layout_marginBottom="4dp">
+
+            <TextView
+                android:id="@+id/tvWatermark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="by Tio"
+                android:textColor="#9EC1FF"
+                android:textSize="13sp"
+                android:textStyle="bold"
+                android:padding="8dp"
+                android:clickable="true"
+                android:focusable="true" />
+        </LinearLayout>
+
     </LinearLayout>
 </ScrollView>
-
