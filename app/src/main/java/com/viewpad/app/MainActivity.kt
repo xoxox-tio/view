@@ -128,7 +128,10 @@ class MainActivity : AppCompatActivity() {
         rgMode = findViewById(R.id.rgMode)
         btnRun = findViewById(R.id.btnRun)
 
-        findViewById<TextView>(R.id.tvVersion).text = "v${BuildConfig.VERSION_NAME}"
+        val versionName = try {
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2"
+        } catch (_: Throwable) { "1.2" }
+        findViewById<TextView>(R.id.tvVersion).text = "v$versionName"
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, packages.keys.toList())
         spinnerPkg.adapter = adapter
