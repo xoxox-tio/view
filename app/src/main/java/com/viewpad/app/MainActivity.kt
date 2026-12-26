@@ -268,7 +268,7 @@ class MainActivity : AppCompatActivity() {
                 append("${Build.BRAND.replaceFirstChar { it.uppercase() }} ${Build.MODEL}\n")
                 append("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})\n")
                 append("Layar: ${sw} × ${sh} px")
-                if (shellReady) append(" • via ADB shell") else append(" • estimasi")
+                if (shellReady) append(" • via Shizuku") else append(" • estimasi")
             }
             val freeform = checkFreeformState()
             mainHandler.post {
@@ -392,7 +392,7 @@ class MainActivity : AppCompatActivity() {
         val binderAlive = try { Shizuku.pingBinder() } catch (_: Throwable) { false }
         if (!binderAlive) {
             updateStatus("Shizuku belum berjalan.", false)
-            tvStatusDetail.text = "Tekan Minta Izin Shizuku untuk membuka aplikasi Shizuku otomatis, lalu jalankan via ADB."
+            tvStatusDetail.text = "Tekan Minta Izin Shizuku untuk membuka Shizuku otomatis, lalu nyalakan lewat Start via Wireless debugging."
             tvStatusPill.text = "Belum siap"
             return
         }
@@ -473,34 +473,30 @@ class MainActivity : AppCompatActivity() {
 - Ketuk "Build number" 7x sampai muncul "You are now a developer"
 - Buka Settings > System > Developer options
 
-2. Aktifkan USB Debugging / Pairing Code
-- Nyalakan "USB debugging"
-- Hubungkan HP ke laptop dengan kabel data, lalu izinkan popup "Allow USB debugging?" (centang Always allow)
-- Alternatif Android 11+: nyalakan "Wireless debugging" > "Pair device with pairing code"
-  Di laptop: adb pair IP:PORT lalu masukkan kode, kemudian adb connect IP:PORT
+2. Aktifkan Wireless Debugging (langsung di HP)
+- Di Developer options, nyalakan "Wireless debugging"
+- Izinkan notifikasi / popup saat diminta
+- Tidak perlu laptop, kabel data, CMD, maupun perintah ADB
 
-3. Pasang & jalankan Shizuku
-- Install aplikasi Shizuku (Play Store)
-- Di laptop jalankan:
-  adb devices
-  adb shell sh /sdcard/Android/data/moe.shizuku.privileged.api/start.sh
-- Kembali ke aplikasi ini, tekan "Minta Izin Shizuku"
+3. Pasang & nyalakan Shizuku (langsung di HP)
+- Install aplikasi Shizuku dari Play Store
+- Buka Shizuku > tekan "Start" > pilih "Start via Wireless debugging"
+- Ikuti panduan di layar Shizuku: buka Developer options > Wireless debugging > "Pair device with pairing code", lalu masukkan kode pairing & port di layar Shizuku (atau lewat notifikasi Shizuku)
+- Setelah Shizuku berstatus "Running", kembali ke View Pad lalu tekan "Minta Izin Shizuku" dan pilih "Allow"
   (jika Shizuku belum terkonek, aplikasi akan membuka Shizuku otomatis)
 
 4. Aktifkan Format Jendela Bebas (Freeform)
 - Di Developer options, nyalakan "Freeform window" / "Force activities to be resizable"
-- Atau tekan tombol "Aktifkan Jendela Bebas" di dashboard aplikasi ini
-  (menjalankan: settings put global enable_freeform_support 1
-   settings put global force_resizable_activities 1)
+- Atau cukup tekan tombol "Aktifkan Jendela Bebas" di dashboard aplikasi ini — otomatis diatur lewat Shizuku, tanpa CMD
 - Status dukungan terlihat di kartu "Perangkat"
-- Catatan: beberapa ROM (MIUI/HyperOS/One UI) membatasi freeform; jika tetap gagal, aktifkan izin "Display pop-up windows" / "Float window" untuk aplikasi ini
+- Catatan: beberapa ROM (MIUI/HyperOS/One UI) membatasi freeform; jika tetap gagal, aktifkan izin "Display pop-up windows" / "Float window" untuk aplikasi ini di Settings > Apps
 
 5. Atur & jalankan
 - Pilih versi PUBG, jeda, rasio (atau Custom dengan batas aman), dan mode GMS
 - Tekan "Mulai View Pad"
 - Google Play Services akan nonaktif sementara lalu aktif kembali otomatis
 
-Catatan: setelah HP restart, Shizuku perlu dijalankan ulang via ADB.
+Catatan: setelah HP restart, cukup buka Shizuku > Start via Wireless debugging, lalu izinkan lagi di View Pad. Semua pengaturan ada di Developer options dan Shizuku — tidak perlu CMD atau laptop.
 """.trimIndent()
 
         val builder = AlertDialog.Builder(this)
