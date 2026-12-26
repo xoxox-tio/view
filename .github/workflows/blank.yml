@@ -24,22 +24,6 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Stabilkan debug keystore (agar update tanpa uninstall)
-        uses: actions/cache@v4
-        id: debugkey
-        with:
-          path: ~/.android/debug.keystore
-          key: viewpad-debug-keystore-v1
-
-      - name: Buat debug keystore jika belum ada
-        if: steps.debugkey.outputs.cache-hit != 'true'
-        run: |
-          mkdir -p ~/.android
-          keytool -genkeypair -v -keystore ~/.android/debug.keystore \
-            -storepass android -alias androiddebugkey -keypass android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
-            -dname "CN=Android Debug,O=Android,C=US"
-
       - name: Build Debug APK
         run: gradle assembleDebug
 
