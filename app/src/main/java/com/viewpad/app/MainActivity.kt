@@ -16,6 +16,8 @@ import android.view.View
 import android.view.animation.AnimationUtils
 import android.view.animation.DecelerateInterpolator
 import android.animation.ValueAnimator
+import android.media.AudioManager
+import android.media.ToneGenerator
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
 import rikka.shizuku.Shizuku
@@ -45,14 +47,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var etCustomW: EditText
     private lateinit var etCustomH: EditText
     private lateinit var rgMode: RadioGroup
+    private lateinit var rgScale: RadioGroup
     private lateinit var btnRun: Button
 
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var cachedScreen: Pair<Int, Int>? = null
+    private var tone: ToneGenerator? = null
 
     private val packages = linkedMapOf(
         "PUBG Global" to "com.tencent.ig",
+        "PUBG Flash" to "com.tencent.igfit",
         "PUBG Korea" to "com.pubg.krmobile",
         "PUBG Vietnam" to "com.vng.pubgmobile",
         "PUBG Taiwan" to "com.rekoo.pubgm",
@@ -82,8 +87,8 @@ class MainActivity : AppCompatActivity() {
         const val MIN_W = 320
         const val MIN_H = 240
         const val MARGIN = 24
-        const val MAX_W_CAP = 2560
-        const val MAX_H_CAP = 1600
+        const val MAX_W_CAP = 4096
+        const val MAX_H_CAP = 2400
     }
 
     private val binderReceivedListener = Shizuku.OnBinderReceivedListener {
@@ -108,6 +113,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+        tone = try { ToneGenerator(AudioManager.STREAM_MUSIC, 80) } catch (_: Throwable) { null }
 
         tvStatus = findViewById(R.id.tvStatus)
         tvStatusDetail = findViewById(R.id.tvStatusDetail)
@@ -126,11 +132,12 @@ class MainActivity : AppCompatActivity() {
         etCustomW = findViewById(R.id.etCustomW)
         etCustomH = findViewById(R.id.etCustomH)
         rgMode = findViewById(R.id.rgMode)
+        rgScale = findViewById(R.id.rgScale)
         btnRun = findViewById(R.id.btnRun)
 
         val versionName = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.2"
-        } catch (_: Throwable) { "1.2" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.5"
+        } catch (_: Throwable) { "1.5" }
         findViewById<TextView>(R.id.tvVersion).text = "v$versionName"
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, packages.keys.toList())
@@ -147,9 +154,15 @@ class MainActivity : AppCompatActivity() {
         tvDelay.text = "Jeda sebelum fullscreen: ${seekDelay.progress + 1} detik"
 
         rgRatio.setOnCheckedChangeListener { _, _ ->
+            playClick()
             updateCustomUi()
             updatePreview()
         }
+        rgScale.setOnCheckedChangeListener { _, _ ->
+            playClick()
+            updatePreview()
+        }
+        rgMode.setOnCheckedChangeListener { _, _ -> playClick() }
         val customWatcher = object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
@@ -158,15 +171,16 @@ class MainActivity : AppCompatActivity() {
         etCustomW.addTextChangedListener(customWatcher)
         etCustomH.addTextChangedListener(customWatcher)
 
-        findViewById<Button>(R.id.btnCheck).setOnClickListener { animateTap(it); refreshStatus(); refreshDeviceInfo() }
-        findViewById<Button>(R.id.btnRequestPerm).setOnClickListener { animateTap(it); requestShizukuPermission() }
-        findViewById<Button>(R.id.btnPairGuide).setOnClickListener { animateTap(it); showPairingGuide(force = false) }
-        findViewById<Button>(R.id.btnEnableFreeform).setOnClickListener { animateTap(it); enableFreeform() }
-        findViewById<Button>(R.id.btnRefreshDevice).setOnClickListener { animateTap(it); refreshDeviceInfo() }
-        findViewById<Button>(R.id.btnEnableGms).setOnClickListener { animateTap(it); enableGmsOnly() }
-        btnRun.setOnClickListener { animateTap(it); onRunClicked() }
+        findViewById<Button>(R.id.btnCheck).setOnClickListener { playClick(); animateTap(it); refreshStatus(); refreshDeviceInfo() }
+        findViewById<Button>(R.id.btnRequestPerm).setOnClickListener { playClick(); animateTap(it); requestShizukuPermission() }
+        findViewById<Button>(R.id.btnPairGuide).setOnClickListener { playClick(); animateTap(it); showPairingGuide(force = false) }
+        findViewById<Button>(R.id.btnEnableFreeform).setOnClickListener { playClick(); animateTap(it); enableFreeform() }
+        findViewById<Button>(R.id.btnRefreshDevice).setOnClickListener { playClick(); animateTap(it); refreshDeviceInfo() }
+        findViewById<Button>(R.id.btnEnableGms).setOnClickListener { playClick(); animateTap(it); enableGmsOnly() }
+        btnRun.setOnClickListener { playClick(); animateTap(it); onRunClicked() }
 
         findViewById<View>(R.id.tvWatermark).setOnClickListener { v ->
+            playClick()
             animateTap(v)
             try {
                 startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(getString(R.string.tiktok_url))))
@@ -197,6 +211,8 @@ class MainActivity : AppCompatActivity() {
         Shizuku.removeBinderReceivedListener(binderReceivedListener)
         Shizuku.removeBinderDeadListener(binderDeadListener)
         Shizuku.removeRequestPermissionResultListener(permResultListener)
+        try { tone?.release() } catch (_: Throwable) {}
+        tone = null
     }
 
     private fun prefs() = getSharedPreferences("viewpad", Context.MODE_PRIVATE)
@@ -204,6 +220,7 @@ class MainActivity : AppCompatActivity() {
     private fun setPairingAcknowledged() = prefs().edit().putBoolean("pairing_ack", true).apply()
 
     private fun playIntroAnimation() {
+        animateTitle()
         val views = listOf(
             findViewById<View>(R.id.headerCard),
             findViewById<View>(R.id.cardDevice),
@@ -224,6 +241,32 @@ class MainActivity : AppCompatActivity() {
         v.animate().scaleX(0.97f).scaleY(0.97f).setDuration(70).withEndAction {
             v.animate().scaleX(1f).scaleY(1f).setDuration(130).start()
         }.start()
+    }
+
+    private fun playClick() {
+        try { tone?.startTone(ToneGenerator.TONE_PROP_BEEP, 90) } catch (_: Throwable) {}
+    }
+
+    private fun animateTitle() {
+        val t = findViewById<TextView>(R.id.tvTitle)
+        t.animate().cancel()
+        t.alpha = 0f
+        t.translationY = -24f
+        t.scaleX = 0.96f
+        t.scaleY = 0.96f
+        t.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+            .setDuration(700).setInterpolator(DecelerateInterpolator()).start()
+        t.postDelayed(object : Runnable {
+            override fun run() {
+                if (isFinishing || isDestroyed) return
+                t.animate().scaleX(1.03f).scaleY(1.03f).setDuration(900).withEndAction {
+                    if (!isFinishing && !isDestroyed) {
+                        t.animate().scaleX(1f).scaleY(1f).setDuration(900).start()
+                    }
+                }.start()
+                t.postDelayed(this, 2600)
+            }
+        }, 1200)
     }
 
     // ---------- Perangkat & resolusi ----------
@@ -329,15 +372,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun getSelectedRatio(): Ratio {
+        val scale = getScale()
         if (rgRatio.checkedRadioButtonId == R.id.rbCustom) {
             val (sw, sh) = screenSize()
             val (maxW, maxH) = customBounds()
             var cw = etCustomW.text.toString().trim().toIntOrNull() ?: 1000
             var ch = etCustomH.text.toString().trim().toIntOrNull() ?: 625
 
-            // Batasi agar task resize tidak error
-            cw = cw.coerceIn(MIN_W, maxW)
-            ch = ch.coerceIn(MIN_H, maxH)
+            cw = (cw * scale).coerceIn(MIN_W, maxW)
+            ch = (ch * scale).coerceIn(MIN_H, maxH)
             if (cw > ch * 3) cw = (ch * 3).coerceIn(MIN_W, maxW)
             if (ch > cw * 3) ch = (cw * 3).coerceIn(MIN_H, maxH)
 
@@ -345,15 +388,24 @@ class MainActivity : AppCompatActivity() {
             val top = minOf(50, maxOf(MARGIN, (sh - ch) / 2))
             val right = minOf(sw - MARGIN, left + cw)
             val bottom = minOf(sh - MARGIN, top + ch)
-            return Ratio("Custom", left, top, right, bottom)
+            return Ratio("Custom x$scale", left, top, right, bottom)
         }
-        return ratios[rgRatio.checkedRadioButtonId] ?: ratios[R.id.rb1610]!!
+        val base = ratios[rgRatio.checkedRadioButtonId] ?: ratios[R.id.rb1610]!!
+        val (sw, sh) = screenSize()
+        val (maxW, maxH) = customBounds()
+        var cw = (base.width * scale).coerceIn(MIN_W, maxW)
+        var ch = (base.height * scale).coerceIn(MIN_H, maxH)
+        val left = maxOf(MARGIN, (sw - cw) / 2)
+        val top = minOf(50, maxOf(MARGIN, (sh - ch) / 2))
+        val right = minOf(sw - MARGIN, left + cw)
+        val bottom = minOf(sh - MARGIN, top + ch)
+        return Ratio("${base.name} x$scale", left, top, right, bottom)
     }
 
     private fun updatePreview(animate: Boolean = true) {
         val r = getSelectedRatio()
-        tvPreviewLabel.text = "${r.name}  •  ${r.width} × ${r.height}"
-        tvPreviewRect.text = "Posisi: ${r.left}, ${r.top} → ${r.right}, ${r.bottom}"
+        tvPreviewLabel.text = "${r.name}  •  ${r.width}x${r.height}"
+        tvPreviewRect.text = "Posisi: ${r.left},${r.top} -> ${r.right},${r.bottom}"
 
         val stage = findViewById<View>(R.id.previewStage)
         val box = findViewById<View>(R.id.previewBox)
@@ -505,6 +557,16 @@ class MainActivity : AppCompatActivity() {
 
     private fun getMode(): Int = if (rgMode.checkedRadioButtonId == R.id.rbModeDirect) 1 else 2
 
+    private fun getScale(): Int {
+        return when (rgScale.checkedRadioButtonId) {
+            R.id.rbS2 -> 2
+            R.id.rbS4 -> 4
+            R.id.rbS6 -> 6
+            R.id.rbS8 -> 8
+            else -> 1
+        }
+    }
+
     private fun buildScript(pkg: String, jeda: Int, ratio: Ratio, mode: Int): String {
         val totalGms = 30
         val disableBlock = if (mode == 1) {
@@ -599,12 +661,13 @@ pm enable ${'$'}GMS
         val script = buildScript(pkg, jeda, ratio, mode)
         val pkgName = packages.entries.find { it.value == pkg }?.key ?: pkg
         val modeName = if (mode == 1) "Langsung" else "Tap konfirmasi"
+        val scale = getScale()
 
         // Bersihkan log setiap mulai run baru
         clearLog()
         appendLog("Mulai menyiapkan View Pad...")
         appendLog("Aplikasi: $pkgName")
-        appendLog("Jeda: $jeda detik • Ratio: ${ratio.name} (${ratio.width}×${ratio.height})")
+        appendLog("Jeda: $jeda detik • Ratio: ${ratio.name} (${ratio.width}x${ratio.height}) • Skala: x$scale")
         appendLog("Mode: $modeName")
 
         btnRun.isEnabled = false

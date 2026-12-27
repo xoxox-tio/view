@@ -42,13 +42,19 @@
                 android:layout_marginStart="12dp">
 
                 <TextView
+                    android:id="@+id/tvTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="View Pad"
-                    android:textColor="#F4F8FF"
-                    android:textSize="26sp"
+                    android:textColor="#1F2937"
+                    android:textSize="28sp"
                     android:textStyle="bold"
-                    android:fontFamily="sans-serif-medium" />
+                    android:fontFamily="sans-serif-medium"
+                    android:letterSpacing="0.02"
+                    android:shadowColor="#66FFFFFF"
+                    android:shadowDx="0"
+                    android:shadowDy="2"
+                    android:shadowRadius="6" />
 
                 <LinearLayout
                     android:layout_width="wrap_content"
@@ -61,7 +67,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Siap diatur"
-                        android:textColor="#DCEBFF"
+                        android:textColor="#5F6F82"
                         android:textSize="11sp"
                         android:paddingStart="9dp"
                         android:paddingEnd="9dp"
@@ -73,8 +79,8 @@
                         android:id="@+id/tvVersion"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="v1.2"
-                        android:textColor="#9FB8DA"
+                        android:text="v1.5"
+                        android:textColor="#7B8A9A"
                         android:textSize="11sp"
                         android:layout_marginStart="8dp"
                         android:layout_gravity="center_vertical" />
@@ -96,7 +102,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Perangkat"
-                android:textColor="#EAF2FF"
+                android:textColor="#1F2937"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
@@ -105,7 +111,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Memuat info perangkat..."
-                android:textColor="#C5D5EB"
+                android:textColor="#5F6F82"
                 android:textSize="12sp"
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="3dp" />
@@ -115,7 +121,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Jendela mengambang: belum dicek"
-                android:textColor="#F0F4FA"
+                android:textColor="#334155"
                 android:textSize="13sp"
                 android:layout_marginTop="10dp"
                 android:padding="10dp"
@@ -135,7 +141,7 @@
                     android:text="Aktifkan Jendela Bebas"
                     android:textAllCaps="false"
                     android:textSize="12sp"
-                    android:textColor="#F2F7FF"
+                    android:textColor="#334155"
                     android:backgroundTint="@null"
                     android:stateListAnimator="@null"
                     android:background="@drawable/bg_button_ghost" />
@@ -149,7 +155,7 @@
                     android:text="Refresh"
                     android:textAllCaps="false"
                     android:textSize="12sp"
-                    android:textColor="#F2F7FF"
+                    android:textColor="#334155"
                     android:backgroundTint="@null"
                     android:stateListAnimator="@null"
                     android:background="@drawable/bg_button_ghost" />
@@ -170,7 +176,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Pratinjau Jendela"
-                android:textColor="#EAF2FF"
+                android:textColor="#1F2937"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
@@ -203,11 +209,11 @@
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:text="16:10"
-                        android:textColor="#FFFFFF"
+                        android:textColor="#1F2937"
                         android:textSize="13sp"
                         android:textStyle="bold"
                         android:padding="6dp"
-                        android:background="#99091018" />
+                        android:background="#B3FFFFFF" />
                 </FrameLayout>
             </FrameLayout>
 
@@ -216,7 +222,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Posisi: 50, 50 → 1330, 850"
-                android:textColor="#AFC2DA"
+                android:textColor="#6B7C8F"
                 android:textSize="12sp"
                 android:layout_marginTop="8dp"
                 android:gravity="center" />
@@ -236,7 +242,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Koneksi"
-                android:textColor="#EAF2FF"
+                android:textColor="#1F2937"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
@@ -245,7 +251,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Status: belum dicek"
-                android:textColor="#F0F4FA"
+                android:textColor="#334155"
                 android:textSize="13sp"
                 android:layout_marginTop="8dp" />
 
@@ -254,7 +260,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Nyalakan Wireless debugging di Developer options, lalu Start Shizuku."
-                android:textColor="#AFC2DA"
+                android:textColor="#6B7C8F"
                 android:textSize="12sp"
                 android:layout_marginTop="4dp"
                 android:lineSpacingExtra="2dp" />
@@ -273,7 +279,7 @@
                     android:text="Cek Status"
                     android:textAllCaps="false"
                     android:textSize="12sp"
-                    android:textColor="#F2F7FF"
+                    android:textColor="#334155"
                     android:backgroundTint="@null"
                     android:stateListAnimator="@null"
                     android:background="@drawable/bg_button_ghost" />
@@ -287,7 +293,7 @@
                     android:text="Minta Izin Shizuku"
                     android:textAllCaps="false"
                     android:textSize="12sp"
-                    android:textColor="#F2F7FF"
+                    android:textColor="#334155"
                     android:backgroundTint="@null"
                     android:stateListAnimator="@null"
                     android:background="@drawable/bg_button_ghost" />
@@ -301,7 +307,7 @@
                 android:text="Tutorial"
                 android:textAllCaps="false"
                 android:textSize="12sp"
-                android:textColor="#DDEBFF"
+                android:textColor="#475569"
                 android:backgroundTint="@null"
                 android:stateListAnimator="@null"
                 android:background="@drawable/bg_button_ghost" />
@@ -321,7 +327,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Pengaturan"
-                android:textColor="#EAF2FF"
+                android:textColor="#1F2937"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
@@ -378,7 +384,7 @@
                     android:layout_height="wrap_content"
                     android:text="16:9"
                     android:textSize="13sp"
-                    android:textColor="#E8EFFA" />
+                    android:textColor="#334155" />
 
                 <RadioButton
                     android:id="@+id/rb32"
@@ -386,7 +392,7 @@
                     android:layout_height="wrap_content"
                     android:text="3:2"
                     android:textSize="13sp"
-                    android:textColor="#E8EFFA" />
+                    android:textColor="#334155" />
 
                 <RadioButton
                     android:id="@+id/rb1610"
@@ -395,7 +401,7 @@
                     android:text="16:10"
                     android:textSize="13sp"
                     android:checked="true"
-                    android:textColor="#E8EFFA" />
+                    android:textColor="#334155" />
 
                 <RadioButton
                     android:id="@+id/rb43"
@@ -403,7 +409,7 @@
                     android:layout_height="wrap_content"
                     android:text="4:3"
                     android:textSize="13sp"
-                    android:textColor="#E8EFFA" />
+                    android:textColor="#334155" />
 
                 <RadioButton
                     android:id="@+id/rbCustom"
@@ -411,7 +417,60 @@
                     android:layout_height="wrap_content"
                     android:text="Custom"
                     android:textSize="13sp"
-                    android:textColor="#E8EFFA" />
+                    android:textColor="#334155" />
+            </RadioGroup>
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Resolusi (skala)"
+                android:textColor="#334155"
+                android:layout_marginTop="10dp"
+                android:textSize="13sp" />
+
+            <RadioGroup
+                android:id="@+id/rgScale"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:layout_marginTop="4dp">
+
+                <RadioButton
+                    android:id="@+id/rbS1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="x1"
+                    android:textSize="13sp"
+                    android:checked="true"
+                    android:textColor="#334155" />
+                <RadioButton
+                    android:id="@+id/rbS2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="x2"
+                    android:textSize="13sp"
+                    android:textColor="#334155" />
+                <RadioButton
+                    android:id="@+id/rbS4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="x4"
+                    android:textSize="13sp"
+                    android:textColor="#334155" />
+                <RadioButton
+                    android:id="@+id/rbS6"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="x6"
+                    android:textSize="13sp"
+                    android:textColor="#334155" />
+                <RadioButton
+                    android:id="@+id/rbS8"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="x8"
+                    android:textSize="13sp"
+                    android:textColor="#334155" />
             </RadioGroup>
 
             <LinearLayout
@@ -438,7 +497,7 @@
                         android:hint="Lebar"
                         android:inputType="number"
                         android:text="1000"
-                        android:textColor="#F2F7FF"
+                        android:textColor="#334155"
                         android:textColorHint="#8CA3C0"
                         android:textSize="14sp"
                         android:paddingStart="10dp"
@@ -449,7 +508,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="×"
-                        android:textColor="#AFC2DA"
+                        android:textColor="#6B7C8F"
                         android:textSize="18sp"
                         android:layout_marginStart="8dp"
                         android:layout_marginEnd="8dp" />
@@ -462,7 +521,7 @@
                         android:hint="Tinggi"
                         android:inputType="number"
                         android:text="625"
-                        android:textColor="#F2F7FF"
+                        android:textColor="#334155"
                         android:textColorHint="#8CA3C0"
                         android:textSize="14sp"
                         android:paddingStart="10dp"
@@ -475,7 +534,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Batas: min 320×240 • maks 1400×860"
-                    android:textColor="#9EC1FF"
+                    android:textColor="#4B6B8F"
                     android:textSize="11sp"
                     android:layout_marginTop="8dp" />
             </LinearLayout>
@@ -501,7 +560,7 @@
                     android:layout_height="wrap_content"
                     android:text="Nonaktifkan GMS langsung"
                     android:textSize="13sp"
-                    android:textColor="#E8EFFA" />
+                    android:textColor="#334155" />
 
                 <RadioButton
                     android:id="@+id/rbModeTap"
@@ -510,7 +569,7 @@
                     android:text="Nonaktifkan GMS lewat tap konfirmasi"
                     android:textSize="13sp"
                     android:checked="true"
-                    android:textColor="#E8EFFA" />
+                    android:textColor="#334155" />
             </RadioGroup>
         </LinearLayout>
 
@@ -523,7 +582,7 @@
             android:textAllCaps="false"
             android:textStyle="bold"
             android:textSize="15sp"
-            android:textColor="#F5F9FF"
+            android:textColor="#1F2937"
             android:backgroundTint="@null"
             android:stateListAnimator="@null"
             android:background="@drawable/bg_button_primary" />
@@ -536,7 +595,7 @@
             android:text="Aktifkan GMS Lagi"
             android:textAllCaps="false"
             android:textSize="13sp"
-            android:textColor="#DDEBFF"
+            android:textColor="#475569"
             android:backgroundTint="@null"
             android:stateListAnimator="@null"
             android:background="@drawable/bg_button_ghost" />
@@ -555,7 +614,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Aktivitas"
-                android:textColor="#EAF2FF"
+                android:textColor="#1F2937"
                 android:textStyle="bold"
                 android:textSize="15sp" />
 
@@ -590,7 +649,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="by Tio"
-                android:textColor="#9EC1FF"
+                android:textColor="#4B6B8F"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:padding="8dp"
