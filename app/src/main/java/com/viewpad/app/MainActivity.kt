@@ -136,8 +136,8 @@ class MainActivity : AppCompatActivity() {
         btnRun = findViewById(R.id.btnRun)
 
         val versionName = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.5"
-        } catch (_: Throwable) { "1.5" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.6"
+        } catch (_: Throwable) { "1.6" }
         findViewById<TextView>(R.id.tvVersion).text = "v$versionName"
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, packages.keys.toList())
@@ -316,7 +316,7 @@ class MainActivity : AppCompatActivity() {
             val freeform = checkFreeformState()
             mainHandler.post {
                 tvDeviceInfo.text = info
-                tvCustomHint.text = "Batas: min ${MIN_W}×${MIN_H} • maks ${maxW}×${maxH}"
+                tvCustomHint.text = "Dasar x skala = hasil (min ${MIN_W}x${MIN_H}, maks ${maxW}x${maxH})"
                 tvFreeform.text = freeform
                 updatePreview()
             }
@@ -465,7 +465,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateStatus(text: String, ok: Boolean) {
         tvStatus.text = "Status: $text"
-        tvStatus.setTextColor(if (ok) 0xFF9BE7A8.toInt() else 0xFFFFC48A.toInt())
+        tvStatus.setTextColor(if (ok) 0xFF2E7D5B.toInt() else 0xFFB85C3B.toInt())
     }
 
     private fun openShizukuApp(): Boolean {

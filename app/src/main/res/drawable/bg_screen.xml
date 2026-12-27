@@ -1,13 +1,27 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- soft base -->
     <item>
         <shape android:shape="rectangle">
-            <gradient android:startColor="#F7F9FC" android:centerColor="#EEF3F8" android:endColor="#E6ECF3" android:angle="270" />
+            <gradient android:startColor="#F2F6FA" android:centerColor="#EAF0F6" android:endColor="#DEE7F0" android:angle="270" />
         </shape>
     </item>
+    <!-- soft glow top-left -->
+    <item android:top="-120dp" android:left="-80dp" android:right="120dp" android:bottom="320dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="260dp" android:startColor="#CCFFFFFF" android:endColor="#00FFFFFF" />
+        </shape>
+    </item>
+    <!-- soft glow bottom-right -->
+    <item android:top="360dp" android:left="140dp" android:right="-100dp" android:bottom="-120dp">
+        <shape android:shape="oval">
+            <gradient android:type="radial" android:gradientRadius="260dp" android:startColor="#99D7E7F5" android:endColor="#00D7E7F5" />
+        </shape>
+    </item>
+    <!-- subtle sheen -->
     <item>
         <shape android:shape="rectangle">
-            <gradient android:startColor="#80FFFFFF" android:centerColor="#1AFFFFFF" android:endColor="#40DCE7F3" android:angle="135" />
+            <gradient android:startColor="#40FFFFFF" android:centerColor="#00FFFFFF" android:endColor="#26C9D8E8" android:angle="315" />
         </shape>
     </item>
 </layer-list>

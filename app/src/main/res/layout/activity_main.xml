@@ -67,7 +67,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Siap diatur"
-                        android:textColor="#5F6F82"
+                        android:textColor="#526277"
                         android:textSize="11sp"
                         android:paddingStart="9dp"
                         android:paddingEnd="9dp"
@@ -79,8 +79,8 @@
                         android:id="@+id/tvVersion"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="v1.5"
-                        android:textColor="#7B8A9A"
+                        android:text="v1.6"
+                        android:textColor="#64748B"
                         android:textSize="11sp"
                         android:layout_marginStart="8dp"
                         android:layout_gravity="center_vertical" />
@@ -111,7 +111,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Memuat info perangkat..."
-                android:textColor="#5F6F82"
+                android:textColor="#526277"
                 android:textSize="12sp"
                 android:layout_marginTop="8dp"
                 android:lineSpacingExtra="3dp" />
@@ -222,7 +222,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Posisi: 50, 50 → 1330, 850"
-                android:textColor="#6B7C8F"
+                android:textColor="#64748B"
                 android:textSize="12sp"
                 android:layout_marginTop="8dp"
                 android:gravity="center" />
@@ -260,7 +260,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Nyalakan Wireless debugging di Developer options, lalu Start Shizuku."
-                android:textColor="#6B7C8F"
+                android:textColor="#64748B"
                 android:textSize="12sp"
                 android:layout_marginTop="4dp"
                 android:lineSpacingExtra="2dp" />
@@ -423,7 +423,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Resolusi (skala)"
+                android:text="Skala resolusi (x)"
                 android:textColor="#334155"
                 android:layout_marginTop="10dp"
                 android:textSize="13sp" />
@@ -508,7 +508,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="×"
-                        android:textColor="#6B7C8F"
+                        android:textColor="#64748B"
                         android:textSize="18sp"
                         android:layout_marginStart="8dp"
                         android:layout_marginEnd="8dp" />
@@ -533,8 +533,8 @@
                     android:id="@+id/tvCustomHint"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Batas: min 320×240 • maks 1400×860"
-                    android:textColor="#4B6B8F"
+                    android:text="Ukuran dasar × skala (contoh 100x50 x2 = 200x100)"
+                    android:textColor="#3F5F7A"
                     android:textSize="11sp"
                     android:layout_marginTop="8dp" />
             </LinearLayout>
@@ -649,7 +649,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="by Tio"
-                android:textColor="#4B6B8F"
+                android:textColor="#3F5F7A"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:padding="8dp"

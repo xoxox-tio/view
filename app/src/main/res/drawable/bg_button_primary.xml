@@ -1,10 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#26000000">
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33000000">
     <item>
-        <shape android:shape="rectangle">
-            <gradient android:startColor="#F2FFFFFF" android:endColor="#D9E9EEF5" android:angle="315" />
-            <corners android:radius="16dp" />
-            <stroke android:width="1dp" android:color="#E6FFFFFF" />
-        </shape>
+        <layer-list>
+            <item>
+                <shape android:shape="rectangle">
+                    <gradient android:startColor="#F2FFFFFF" android:centerColor="#D9F2F6FA" android:endColor="#BFE5EDF5" android:angle="270" />
+                    <corners android:radius="18dp" />
+                    <stroke android:width="1dp" android:color="#F2FFFFFF" />
+                </shape>
+            </item>
+            <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="18dp">
+                <shape android:shape="rectangle">
+                    <gradient android:startColor="#F2FFFFFF" android:endColor="#00FFFFFF" android:angle="270" />
+                    <corners android:radius="16dp" />
+                </shape>
+            </item>
+        </layer-list>
     </item>
 </ripple>
