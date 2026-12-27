@@ -19,7 +19,9 @@ import android.animation.ValueAnimator
 import android.media.AudioManager
 import android.media.ToneGenerator
 import android.widget.*
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.WindowInsetsControllerCompat
 import rikka.shizuku.Shizuku
 import java.io.BufferedReader
 import java.io.InputStreamReader
@@ -49,6 +51,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var rgMode: RadioGroup
     private lateinit var rgScale: RadioGroup
     private lateinit var btnRun: Button
+    private lateinit var btnTheme: ImageButton
+    private var darkMode = false
 
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -134,10 +138,11 @@ class MainActivity : AppCompatActivity() {
         rgMode = findViewById(R.id.rgMode)
         rgScale = findViewById(R.id.rgScale)
         btnRun = findViewById(R.id.btnRun)
+        btnTheme = findViewById(R.id.btnTheme)
 
         val versionName = try {
-            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.6"
-        } catch (_: Throwable) { "1.6" }
+            packageManager.getPackageInfo(packageName, 0).versionName ?: "1.7"
+        } catch (_: Throwable) { "1.7" }
         findViewById<TextView>(R.id.tvVersion).text = "v$versionName"
 
         val adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, packages.keys.toList())
@@ -188,6 +193,15 @@ class MainActivity : AppCompatActivity() {
                 toast("Tidak ada aplikasi untuk membuka tautan.")
             }
         }
+
+        darkMode = prefs().getBoolean("dark_mode", false)
+        btnTheme.setOnClickListener { v ->
+            playClick(); animateTap(v)
+            darkMode = !darkMode
+            prefs().edit().putBoolean("dark_mode", darkMode).apply()
+            applyTheme()
+        }
+        applyTheme()
 
         Shizuku.addBinderReceivedListenerSticky(binderReceivedListener)
         Shizuku.addBinderDeadListener(binderDeadListener)
@@ -267,6 +281,108 @@ class MainActivity : AppCompatActivity() {
                 t.postDelayed(this, 2600)
             }
         }, 1200)
+    }
+
+    private fun applyTheme() {
+        val root = findViewById<ScrollView>(R.id.rootScroll)
+        val textMain = if (darkMode) 0xFFF1F5F9.toInt() else 0xFF1F2937.toInt()
+        val textSub = if (darkMode) 0xFFD5DEE8.toInt() else 0xFF526277.toInt()
+        val textMuted = if (darkMode) 0xFFAAB7C7.toInt() else 0xFF64748B.toInt()
+        val textOnPrimary = if (darkMode) 0xFFF6F8FB.toInt() else 0xFF1F2937.toInt()
+        val ghostText = if (darkMode) 0xFFE6EDF5.toInt() else 0xFF334155.toInt()
+        val accent = if (darkMode) 0xFF9CC7FF.toInt() else 0xFF3F5F7A.toInt()
+        val hint = if (darkMode) 0xFF93A4B8.toInt() else 0xFF94A3B8.toInt()
+
+        root.setBackgroundResource(if (darkMode) R.drawable.bg_screen_dark else R.drawable.bg_screen)
+        window.statusBarColor = if (darkMode) 0xFF141A24.toInt() else 0xFFEEF3F8.toInt()
+        window.navigationBarColor = if (darkMode) 0xFF141A24.toInt() else 0xFFEEF3F8.toInt()
+        WindowInsetsControllerCompat(window, root).apply {
+            isAppearanceLightStatusBars = !darkMode
+            isAppearanceLightNavigationBars = !darkMode
+        }
+
+        val cardBg = if (darkMode) R.drawable.bg_glass_card_dark else R.drawable.bg_glass_card
+        val innerBg = if (darkMode) R.drawable.bg_glass_inner_dark else R.drawable.bg_glass_inner
+        val chipBg = if (darkMode) R.drawable.bg_chip_dark else R.drawable.bg_chip
+        val ghostBg = if (darkMode) R.drawable.bg_button_ghost_dark else R.drawable.bg_button_ghost
+        val primaryBg = if (darkMode) R.drawable.bg_button_primary_dark else R.drawable.bg_button_primary
+
+        listOf(R.id.headerCard, R.id.cardDevice, R.id.cardPreview, R.id.cardConnection, R.id.cardSettings, R.id.cardLog).forEach {
+            findViewById<View>(it).setBackgroundResource(cardBg)
+        }
+        listOf(R.id.tvFreeform, R.id.previewStage, R.id.imgHeader, R.id.spinnerPkg, R.id.tvLog, R.id.rowCustom).forEach {
+            findViewById<View>(it).setBackgroundResource(innerBg)
+        }
+        listOf(R.id.tvStatusPill, R.id.previewBox, R.id.etCustomW, R.id.etCustomH).forEach {
+            findViewById<View>(it).setBackgroundResource(chipBg)
+        }
+        listOf(R.id.btnEnableFreeform, R.id.btnRefreshDevice, R.id.btnCheck, R.id.btnRequestPerm, R.id.btnPairGuide, R.id.btnEnableGms).forEach { id ->
+            (findViewById<View>(id) as TextView).apply {
+                setBackgroundResource(ghostBg)
+                setTextColor(ghostText)
+            }
+        }
+        btnTheme.setBackgroundResource(ghostBg)
+        btnTheme.setImageResource(if (darkMode) R.drawable.ic_sun else R.drawable.ic_moon)
+        btnRun.setBackgroundResource(primaryBg)
+        btnRun.setTextColor(textOnPrimary)
+
+        fun tintGroup(group: ViewGroup, main: Int, sub: Int, muted: Int, accentColor: Int, hintColor: Int) {
+            for (i in 0 until group.childCount) {
+                val v = group.getChildAt(i)
+                when (v) {
+                    is RadioButton -> v.setTextColor(main)
+                    is EditText -> { v.setTextColor(main); v.setHintTextColor(hintColor) }
+                    is TextView -> {
+                        val c = when (v.id) {
+                            R.id.tvTitle, R.id.tvPreviewLabel -> textMain
+                            R.id.tvVersion, R.id.tvPreviewRect, R.id.tvStatusDetail, R.id.tvDeviceInfo, R.id.tvCustomHint -> muted
+                            R.id.tvStatusPill -> sub
+                            R.id.tvLog -> sub
+                            R.id.tvFreeform, R.id.tvStatus -> main
+                            R.id.tvWatermark -> accentColor
+                            R.id.tvDelay -> main
+                            else -> {
+                                val cur = v.currentTextColor
+                                when (cur) {
+                                    0xFF1F2937.toInt(), 0xFFF1F5F9.toInt() -> textMain
+                                    0xFF526277.toInt(), 0xFFD5DEE8.toInt() -> sub
+                                    0xFF64748B.toInt(), 0xFFAAB7C7.toInt() -> muted
+                                    0xFF334155.toInt(), 0xFFE6EDF5.toInt() -> main
+                                    0xFF3F5F7A.toInt(), 0xFF9CC7FF.toInt() -> accentColor
+                                    else -> main
+                                }
+                            }
+                        }
+                        v.setTextColor(c)
+                    }
+                    is ViewGroup -> tintGroup(v, main, sub, muted, accentColor, hintColor)
+                }
+            }
+        }
+        tintGroup(findViewById(R.id.mainContainer), textMain, textSub, textMuted, accent, hint)
+        // keep specific contrasts
+        findViewById<TextView>(R.id.tvTitle).setTextColor(textMain)
+        findViewById<TextView>(R.id.tvPreviewLabel).setTextColor(textMain)
+        findViewById<TextView>(R.id.tvStatusPill).setTextColor(textSub)
+        findViewById<TextView>(R.id.tvVersion).setTextColor(textMuted)
+        findViewById<TextView>(R.id.tvStatusDetail).setTextColor(textMuted)
+        findViewById<TextView>(R.id.tvDeviceInfo).setTextColor(textMuted)
+        findViewById<TextView>(R.id.tvPreviewRect).setTextColor(textMuted)
+        findViewById<TextView>(R.id.tvCustomHint).setTextColor(accent)
+        findViewById<TextView>(R.id.tvWatermark).setTextColor(accent)
+        findViewById<TextView>(R.id.tvDelay).setTextColor(textMain)
+        findViewById<TextView>(R.id.tvFreeform).setTextColor(textMain)
+        findViewById<TextView>(R.id.tvStatus).setTextColor(textMain)
+        findViewById<TextView>(R.id.tvLog).setTextColor(textSub)
+        spinnerPkg.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
+                (view as? TextView)?.setTextColor(if (darkMode) 0xFFF1F5F9.toInt() else 0xFF1F2937.toInt())
+            }
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+        (spinnerPkg.selectedView as? TextView)?.setTextColor(textMain)
+        refreshStatus()
     }
 
     // ---------- Perangkat & resolusi ----------
@@ -465,7 +581,9 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateStatus(text: String, ok: Boolean) {
         tvStatus.text = "Status: $text"
-        tvStatus.setTextColor(if (ok) 0xFF2E7D5B.toInt() else 0xFFB85C3B.toInt())
+        val okColor = if (darkMode) 0xFF7DD9A8.toInt() else 0xFF2E7D5B.toInt()
+        val badColor = if (darkMode) 0xFFFFB088.toInt() else 0xFFB85C3B.toInt()
+        tvStatus.setTextColor(if (ok) okColor else badColor)
     }
 
     private fun openShizukuApp(): Boolean {

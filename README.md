@@ -1,6 +1,6 @@
 ﻿# View Pad
 
-Aplikasi Android untuk membuka PUBG dalam jendela mengambang (floating), lalu kembali fullscreen otomatis. Versi saat ini: **1.6 (versionCode 6)**.
+Aplikasi Android untuk membuka PUBG dalam jendela mengambang (floating), lalu kembali fullscreen otomatis. Versi saat ini: **1.7 (versionCode 7)**.
 
 ## Tutorial
 1. Settings > About phone > ketuk **Build number** 7x.
@@ -11,7 +11,8 @@ Aplikasi Android untuk membuka PUBG dalam jendela mengambang (floating), lalu ke
 6. Pilih versi PUBG, jeda, rasio, mode GMS > tekan **Mulai View Pad**.
 
 ## Fitur
-- Tampilan liquid glass (gaya frosted/glossy) tema putih + animasi header
+- Tampilan liquid glass (gaya frosted/glossy) + animasi header
+- Pilihan tema terang/gelap (ikon pojok kanan atas), teks menyesuaikan kontras (hitam di terang, putih di gelap)
 - Pratinjau ukuran & posisi jendela sesuai rasio
 - Detail perangkat & status dukungan jendela mengambang
 - Rasio 16:9, 3:2, 16:10, 4:3, Custom
